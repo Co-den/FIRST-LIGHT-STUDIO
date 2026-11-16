@@ -12,19 +12,20 @@ export const site = {
 };
 
 export const nav = [
-  { label: "Home", href: "/" },
-  { label: "Comics", href: "/comics" },
+  { label: "Discover Comics", href: "/comics" },
   { label: "Creators", href: "/creators" },
-  { label: "Worlds", href: "/worlds" },
   { label: "About", href: "/about" },
 ];
 
 // Footer-only links to pages kept from the first build.
 export const moreNav = [
+  { label: "Worlds", href: "/worlds" },
   { label: "Characters", href: "/characters" },
   { label: "Services", href: "/services" },
   { label: "Journal", href: "/journal" },
   { label: "Contact", href: "/contact" },
+  { label: "Legal", href: "/legal" },
+  { label: "Privacy", href: "/legal/privacy" },
 ];
 
 export const capabilities = [

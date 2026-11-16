@@ -1,58 +1,126 @@
+import Image from "next/image";
 import Link from "next/link";
-import Hero from "@/components/Hero";
-import ComicCard from "@/components/ComicCard";
-import { listPublic } from "@/lib/catalog";
-import { capabilities, site } from "@/data/site";
+import { BookOpen, CloudUpload, Layers, Library, UserRound } from "lucide-react";
+import { getSpotlight, listPublic } from "@/lib/catalog";
+import { OwnershipArt, HeroPanels, ReaderMock, StepArt } from "@/components/HomeArt";
+import { site } from "@/data/site";
 
 export const dynamic = "force-dynamic";
 
-function Section({ title, eyebrow, href, items, tone = "" }) {
-  if (!items.length) return null; // dynamic sections appear only when real content exists
-  return (
-    <section className={`px-5 py-20 lg:px-8 ${tone}`}>
-      <div className="mx-auto max-w-7xl">
-        <div className="flex items-end justify-between gap-4">
-          <div><p className="eyebrow">{eyebrow}</p><h2 className="mt-2 text-3xl sm:text-4xl">{title}</h2></div>
-          {href && <Link href={href} className="text-xs uppercase tracking-[0.2em] text-mist hover:text-sun">View all</Link>}
-        </div>
-        <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">{items.map((i) => <li key={i.s.id}><ComicCard item={i} /></li>)}</ul>
-      </div>
-    </section>
-  );
-}
+const wrap = "mx-auto w-[88.75%] max-w-6xl";
+const panel = "rounded-2xl bg-midnight";
+const steps = [["Create", "Create your comic."], ["Upload", "Upload your pages."], ["Publish", "Publish and share your story."]];
+// Only features that work today. Scheduled publishing and page-by-page reading are not listed until built.
+const features = [
+  [BookOpen, "Vertical scroll", "Webtoon-style chapters that load as readers scroll."],
+  [Layers, "Series & chapters", "Manage series, drafts, chapters and page order."],
+  [UserRound, "Creator profiles", "A public page with your bio, picture and links."],
+  [Library, "Reader library", "Readers save comics, follow creators and resume reading."],
+  [CloudUpload, "Safe artwork hosting", "Pages live on cloud storage and survive redeploys."],
+];
 
 export default async function Home() {
-  const safe = (p) => p.catch((e) => { console.error("home query failed", e); return []; });
-  const [featured, latest, originals, indie] = await Promise.all([
-    safe(listPublic({ featured: true, limit: 4 })), safe(listPublic({ limit: 8 })),
-    safe(listPublic({ kind: "official", limit: 4 })), safe(listPublic({ kind: "independent", limit: 4 })),
-  ]);
+  const safe = (p, f) => p.catch((e) => { console.error("home query failed", e); return f; });
+  let comics = await safe(listPublic({ featured: true, limit: 12 }), []);
+  const isFeatured = comics.length > 0;
+  if (!isFeatured) comics = await safe(listPublic({ limit: 12 }), []);
+  const spotlight = await safe(getSpotlight(), null);
+  const links = spotlight && Array.isArray(spotlight.socialLinks) ? spotlight.socialLinks.filter((l) => l.href?.startsWith("https://")) : [];
+
   return (
     <>
-      <Hero image={site.heroImage} />
-      <Section eyebrow="Selected" title="Featured comics" href="/comics" items={featured} />
-      <Section eyebrow="Just released" title="Latest updates" href="/comics" items={latest} tone="bg-midnight" />
-      <Section eyebrow="From the studio" title="First Light Studio originals" href="/comics?by=official" items={originals} />
-      <Section eyebrow="Community" title="Independent creators" href="/creators" items={indie} tone="bg-midnight" />
-      <section className="px-5 py-24 text-center">
-        <div className="mx-auto max-w-2xl">
-          <p className="eyebrow">For artists and writers</p>
-          <h2 className="mt-3 text-3xl sm:text-4xl">Publish your own comic here.</h2>
-          <p className="mt-5 text-mist">Create a creator profile, prepare drafts and upload your pages. Publishing to readers needs an active creator subscription, and you keep ownership of your work.</p>
-          <Link href="/creator" className="btn btn-primary mt-9">Start publishing</Link>
-        </div>
-      </section>
-      <section className="border-t border-line bg-midnight px-5 py-20 lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2">
-          <div>
-            <p className="eyebrow">The studio</p>
-            <h2 className="mt-2 text-3xl sm:text-4xl">Stories, characters and worlds, built to last.</h2>
-            <p className="mt-5 max-w-lg text-mist">First Light Studio develops original intellectual properties across comics, animation and merchandise, and runs a publishing platform for independent creators.</p>
-            <div className="mt-8 flex flex-wrap gap-4"><Link href="/about" className="btn">About the studio</Link><Link href="/contact" className="btn">Contact</Link></div>
-            {site.contactEmail && <p className="mt-6 text-sm text-mist">Email: <a href={`mailto:${site.contactEmail}`} className="text-sun underline">{site.contactEmail}</a></p>}
+      <div className="bg-[linear-gradient(180deg,#163a3e_0%,#0c2e3a_32%,#05232f_62%,#101314_100%)]">
+        <div className="relative isolate overflow-hidden pt-[7.5rem]">
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[34rem] opacity-[0.13] [mask-image:linear-gradient(to_bottom,black_40%,transparent)]">
+            {site.heroImage ? <Image src={site.heroImage} alt="" fill priority sizes="100vw" className="object-cover" /> : <HeroPanels />}
           </div>
-          <ul className="divide-y divide-line border-y border-line">{capabilities.map((c) => <li key={c} className="py-3.5 text-lg">{c}</li>)}</ul>
+          <section className="mx-auto max-w-3xl px-5 text-center">
+            <h1 className="text-[clamp(2.5rem,6.2vw,4.6rem)] leading-[1.03]">Read &amp; publish<br /><span className="text-sun">indie comics</span> online.</h1>
+            <p className="mx-auto mt-6 max-w-[27rem] text-[0.92rem] leading-relaxed text-white/90">Discover original comics, explore new worlds, and share your stories with a growing community of readers and creators.</p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Link href="/comics" className="btn btn-primary !px-5 !py-2.5">Explore Comics</Link>
+              <Link href="/creator" className="btn !px-5 !py-2.5">Publish Your Comic</Link>
+            </div>
+          </section>
+
+          <section aria-labelledby="featured-h" className={`${wrap} ${panel} mt-9 p-[1.1rem]`}>
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="featured-h" className="text-base">{isFeatured ? "Featured comics" : comics.length ? "Latest comics" : "Featured comics"}</h2>
+              <Link href="/comics" className="btn !px-3 !py-1.5 !text-[0.6875rem]">Browse all comics</Link>
+            </div>
+            <ul className="scroll-row mt-4 flex snap-x gap-3 overflow-x-auto pb-3">
+              {comics.length ? comics.map(({ s, p }, n) => (
+                <li key={s.id} className="w-[max(8rem,calc((100%-3rem)/5))] shrink-0 snap-start">
+                  <Link href={`/comics/${s.slug}`} className="group block">
+                    <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-amber">
+                      {s.coverUrl && <Image src={s.coverUrl} alt={`Cover of ${s.title}`} fill priority={n < 5} sizes="(max-width: 768px) 30vw, 18vw" className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />}
+                    </div>
+                    <p className="mt-2 truncate text-[0.6875rem] font-bold group-hover:text-sun">{s.title}</p>
+                    {p.kind === "official" && <p className="text-[0.625rem] text-mist">Studio original</p>}
+                  </Link>
+                </li>
+              )) : Array.from({ length: 5 }, (_, i) => (
+                <li key={i} className="w-[max(8rem,calc((100%-3rem)/5))] shrink-0 snap-start" aria-hidden="true">
+                  <div className="grid aspect-[2/3] place-items-center rounded-lg bg-amber text-[0.625rem] font-bold uppercase tracking-wide text-mist">Placeholder</div>
+                  <p className="mt-2 text-[0.6875rem] font-bold text-mist">Coming soon</p>
+                </li>
+              ))}
+            </ul>
+            {comics.length === 0 && <p className="text-[0.6875rem] text-mist">Placeholder tiles until the first comic is published.</p>}
+          </section>
         </div>
+      </div>
+
+      <section aria-labelledby="how-h" className="mt-20 text-center">
+        <h2 id="how-h" className="text-3xl sm:text-4xl">How it works</h2>
+        <ol className={`${wrap} mt-10 grid gap-10 sm:grid-cols-3`}>
+          {steps.map(([t, d], i) => (
+            <li key={t}><StepArt step={i} /><p className="mt-4 text-sm font-bold"><span className="text-sun">{i + 1}.</span> {t}</p><p className="mt-1.5 text-xs text-mist">{d}</p></li>
+          ))}
+        </ol>
+      </section>
+
+      <section className={`${wrap} ${panel} mt-16 grid items-end overflow-hidden md:grid-cols-[1fr_1.5fr]`}>
+        <div className="self-center p-8 sm:p-10">
+          <h2 className="text-3xl sm:text-4xl">Your comic.<br />Your world.</h2>
+          <p className="mt-4 max-w-[17rem] text-xs leading-relaxed text-mist">Give your comic a home of its own. Publish chapters, showcase your artwork, and build a recognizable identity for your series.</p>
+        </div>
+        <div className="px-8 pt-2 md:pt-10 md:pr-9"><div className="h-60 overflow-hidden"><ReaderMock /></div></div>
+      </section>
+
+      <section aria-labelledby="feat-h" className="mt-20">
+        <h2 id="feat-h" className="text-center text-3xl sm:text-4xl">The features creators want</h2>
+        <div className={`${wrap} mt-8 flex items-center justify-between gap-6 rounded-2xl bg-forest p-8`}>
+          <div><h3 className="text-2xl sm:text-3xl">You keep ownership.</h3><p className="mt-3 max-w-md text-xs leading-relaxed text-white/90">Independent creators own their comics, characters and artwork. FIRST LIGHT STUDIO only hosts and displays what you choose to publish.</p></div>
+          <OwnershipArt />
+        </div>
+        <ul className={`${wrap} mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5`}>
+          {features.map(([Icon, t, d]) => (
+            <li key={t} className="rounded-xl bg-midnight p-4"><span className="grid h-7 w-7 place-items-center rounded-md bg-amber text-sun"><Icon size={15} aria-hidden="true" /></span><h3 className="mt-3 text-[0.8125rem] font-extrabold">{t}</h3><p className="mt-1 text-[0.6875rem] leading-snug text-mist">{d}</p></li>
+          ))}
+        </ul>
+      </section>
+
+      {spotlight && (
+        <section aria-labelledby="spot-h" className={`mx-auto mt-16 w-[88.75%] max-w-xl ${panel} flex flex-col gap-5 p-6 sm:flex-row`}>
+          <div className="relative aspect-[4/5] w-36 shrink-0 overflow-hidden rounded-lg bg-amber">
+            {spotlight.avatarUrl ? <Image src={spotlight.avatarUrl} alt={`${spotlight.displayName} profile picture`} fill sizes="144px" className="object-cover" /> : <span aria-hidden="true" className="grid h-full place-items-center text-4xl font-extrabold text-sun">{spotlight.displayName[0]}</span>}
+          </div>
+          <div className="self-center">
+            <h2 id="spot-h" className="text-2xl">Made by a comic creator</h2>
+            <p className="mt-2 text-[0.6875rem] leading-relaxed text-mist"><strong className="text-white">{spotlight.displayName}.</strong> {spotlight.bio}</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              <li><Link href={`/creators/${spotlight.slug}`} className="btn !px-2.5 !py-1 !text-[0.625rem]">View profile</Link></li>
+              {links.map((l) => <li key={l.href}><a href={l.href} rel="noopener noreferrer nofollow" className="btn !px-2.5 !py-1 !text-[0.625rem]">{l.label}</a></li>)}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section className="mx-auto mt-16 w-[97.5%] rounded-3xl bg-forest px-5 py-16 text-center sm:py-20">
+        <h2 className="mx-auto max-w-xl text-[clamp(2rem,5.2vw,3.2rem)] leading-[1.05]">Ready to share your story?</h2>
+        <p className="mx-auto mt-5 max-w-sm text-xs leading-relaxed text-white/85">Bring your comic to life, publish your chapters, and connect with readers through FIRST LIGHT STUDIO.</p>
+        <Link href="/creator" className="btn btn-primary mt-6 !px-5 !py-2.5">Publish Your Comic</Link>
       </section>
     </>
   );

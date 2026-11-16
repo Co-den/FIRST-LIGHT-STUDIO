@@ -1,4 +1,4 @@
-import { and, asc, countDistinct, desc, eq, ilike, inArray, lte, max } from "drizzle-orm";
+import { and, asc, countDistinct, desc, eq, ilike, inArray, isNotNull, lte, max } from "drizzle-orm";
 import { db } from "@/db";
 import { chapters, publishers, series, users } from "@/db/schema";
 
@@ -22,4 +22,13 @@ export async function listCreators() {
     .innerJoin(users, eq(publishers.ownerUserId, users.id)).innerJoin(series, eq(series.publisherId, publishers.id)).innerJoin(chapters, eq(chapters.seriesId, series.id))
     .where(and(eq(users.status, "active"), eq(chapters.status, "published"), lte(chapters.publishedAt, new Date()), inArray(series.status, LIVE)))
     .groupBy(publishers.id).orderBy(asc(publishers.displayName));
+}
+
+/** A live creator who has written a bio and has published work. Used for the homepage spotlight. */
+export async function getSpotlight() {
+  const [r] = await db.select({ p: publishers }).from(publishers)
+    .innerJoin(users, eq(publishers.ownerUserId, users.id)).innerJoin(series, eq(series.publisherId, publishers.id)).innerJoin(chapters, eq(chapters.seriesId, series.id))
+    .where(and(eq(users.status, "active"), isNotNull(publishers.bio), eq(chapters.status, "published"), lte(chapters.publishedAt, new Date()), inArray(series.status, LIVE)))
+    .groupBy(publishers.id).orderBy(desc(publishers.updatedAt)).limit(1);
+  return r?.p || null;
 }

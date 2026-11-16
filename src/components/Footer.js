@@ -1,33 +1,23 @@
+import Image from "next/image";
 import Link from "next/link";
-import Logo from "./Logo";
 import { nav, moreNav, site } from "@/data/site";
 
+const legal = [{ label: "Terms of Service", href: "/legal/creator-terms" }, { label: "Privacy Policy", href: "/legal/privacy" }, { label: "Copyright", href: "/legal/takedown" }, { label: "Support", href: "/contact" }];
+const row = "flex flex-wrap justify-center gap-x-4 gap-y-1";
+
 export default function Footer() {
+  const browse = [...nav, ...moreNav.filter((n) => !["Legal", "Privacy", "Contact"].includes(n.label))];
   return (
-    <footer className="border-t border-white/10 bg-midnight">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[1.5fr_1fr_1fr] lg:px-8">
-        <div>
-          <Logo />
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-mist">{site.description}</p>
-        </div>
-        <nav aria-label="Footer">
-          <ul className="grid gap-3 text-sm">
-            {[...nav, ...moreNav].map((n) => <li key={n.href}><Link className="text-mist hover:text-sun" href={n.href}>{n.label}</Link></li>)}
-          </ul>
-        </nav>
-        <div className="text-sm text-mist">
-          <Link href="/contact" className="font-head font-bold text-sun hover:text-white">Start a conversation</Link>
-          <p className="mt-3"><Link href="/creator" className="hover:text-sun">Publish your comic</Link></p>
-          <p className="mt-3"><Link href="/library" className="hover:text-sun">My library</Link> · <Link href="/legal" className="hover:text-sun">Legal</Link> · <Link href="/login" className="hover:text-sun">Sign in</Link></p>
-          {site.contactEmail && <p className="mt-3"><a href={`mailto:${site.contactEmail}`} className="hover:text-sun">{site.contactEmail}</a></p>}
-          {site.socials.length > 0 && (
-            <ul className="mt-4 flex gap-4">{site.socials.map((s) => <li key={s.href}><a href={s.href} rel="noopener noreferrer" className="hover:text-sun">{s.label}</a></li>)}</ul>
-          )}
-        </div>
-      </div>
-      <p className="border-t border-white/10 px-5 py-6 text-center text-xs text-mist">
-        © {new Date().getFullYear()} {site.legalName}. All rights reserved.
-      </p>
+    <footer className="mt-24 px-5 pb-10 pt-6 text-center text-[0.6875rem] text-mist">
+      <Image src="/brand/logo.png" alt="FIRST LIGHT STUDIOS LTD." width={1000} height={920} className="mx-auto mb-6 h-28 w-auto" />
+      <ul className={row}>{browse.map((n) => <li key={n.href}><Link href={n.href} className="text-sun hover:underline">{n.label}</Link></li>)}</ul>
+      <p className="mt-4">© {new Date().getFullYear()} {site.legalName}. Read and publish indie comics online.</p>
+      <ul className={`${row} mt-2`}>
+        <li><Link href="/creator" className="text-sun hover:underline">Publish your comic</Link></li>
+        {legal.map((n) => <li key={n.href}><Link href={n.href} className="text-sun hover:underline">{n.label}</Link></li>)}
+        {site.socials.map((s) => <li key={s.href}><a href={s.href} rel="noopener noreferrer" className="text-sun hover:underline">{s.label}</a></li>)}
+      </ul>
+      {site.contactEmail && <p className="mt-2"><a href={`mailto:${site.contactEmail}`} className="text-sun hover:underline">{site.contactEmail}</a></p>}
     </footer>
   );
 }

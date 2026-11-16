@@ -1,10 +1,10 @@
-import { Source_Sans_3 } from "next/font/google";
+import { Nunito } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { site } from "@/data/site";
 
-const source = Source_Sans_3({ subsets: ["latin"], weight: ["300", "400", "600", "700"], variable: "--font-source", display: "swap" });
+const source = Nunito({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-main", display: "swap" });
 
 export const metadata = {
   ...(site.url && { metadataBase: new URL(site.url) }),
