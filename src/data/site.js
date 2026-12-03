@@ -40,10 +40,24 @@ export const capabilities = [
 
 // demo: true means placeholder content, not a published studio property.
 export const projects = [
-  { slug: "demo-world-one", title: "Demo World One", format: "Graphic novel", status: "Concept", demo: true,
-    summary: "Placeholder project. Replace with a real studio property.", image: "/images/projects/demo-1.jpg" },
-  { slug: "demo-world-two", title: "Demo World Two", format: "Comic series", status: "Concept", demo: true,
-    summary: "Placeholder project. Replace with a real studio property.", image: "/images/projects/demo-2.jpg" },
+  {
+    slug: "demo-world-one",
+    title: "Demo World One",
+    format: "Graphic novel",
+    status: "Concept",
+    demo: true,
+    summary: "Placeholder project. Replace with a real studio property.",
+    image: "/images/projects/demo-1.jpg",
+  },
+  {
+    slug: "demo-world-two",
+    title: "Demo World Two",
+    format: "Comic series",
+    status: "Concept",
+    demo: true,
+    summary: "Placeholder project. Replace with a real studio property.",
+    image: "/images/projects/demo-2.jpg",
+  },
 ];
 
 export const assetPaths = {
@@ -56,26 +70,88 @@ export const assetPaths = {
 
 // DEMO content below. Every item is a placeholder, not a real studio property, person or article.
 export const characters = [
-  { slug: "demo-wayfinder", name: "The Wayfinder", project: "demo-world-one", demo: true, role: "Protagonist",
-    bio: "Placeholder profile. Replace with an original character.", origin: "Placeholder origin.", abilities: ["Placeholder ability"], affiliation: "Placeholder faction" },
-  { slug: "demo-ember", name: "Ember", project: "demo-world-two", demo: true, role: "Antagonist",
-    bio: "Placeholder profile. Replace with an original character.", origin: "Placeholder origin.", abilities: ["Placeholder ability"], affiliation: "Placeholder faction" },
+  {
+    slug: "demo-wayfinder",
+    name: "The Wayfinder",
+    project: "demo-world-one",
+    demo: true,
+    role: "Protagonist",
+    bio: "Placeholder profile. Replace with an original character.",
+    origin: "Placeholder origin.",
+    abilities: ["Placeholder ability"],
+    affiliation: "Placeholder faction",
+  },
+  {
+    slug: "demo-ember",
+    name: "Ember",
+    project: "demo-world-two",
+    demo: true,
+    role: "Antagonist",
+    bio: "Placeholder profile. Replace with an original character.",
+    origin: "Placeholder origin.",
+    abilities: ["Placeholder ability"],
+    affiliation: "Placeholder faction",
+  },
 ];
 
 export const services = [
-  { title: "Comic book and graphic novel development", what: "Story development, scripting, layout and illustration for print and digital.", who: "Authors, brands and publishers." },
-  { title: "Illustration and concept art", what: "Key art, environments and visual development.", who: "Publishers, game and film teams." },
-  { title: "Character design", what: "Original characters with turnarounds and expression sheets.", who: "Creators and entertainment brands." },
-  { title: "Worldbuilding and visual development", what: "Settings, rules, history and a consistent visual language.", who: "Teams building a new universe." },
-  { title: "Animation and motion storytelling", what: "Motion concepts and short-form animated storytelling.", who: "Studios and brands." },
-  { title: "Intellectual property development", what: "Turning an idea into a structured, protectable property.", who: "Original creators." },
-  { title: "IP licensing and creative partnerships", what: "Collaborations built around original properties.", who: "Publishers and licensing partners." },
-  { title: "Digital publishing and merchandise development", what: "Digital release planning and merchandise concepts.", who: "Studios and collaborators." },
+  {
+    title: "Comic book and graphic novel development",
+    what: "Story development, scripting, layout and illustration for print and digital.",
+    who: "Authors, brands and publishers.",
+  },
+  {
+    title: "Illustration and concept art",
+    what: "Key art, environments and visual development.",
+    who: "Publishers, game and film teams.",
+  },
+  {
+    title: "Character design",
+    what: "Original characters with turnarounds and expression sheets.",
+    who: "Creators and entertainment brands.",
+  },
+  {
+    title: "Worldbuilding and visual development",
+    what: "Settings, rules, history and a consistent visual language.",
+    who: "Teams building a new universe.",
+  },
+  {
+    title: "Animation and motion storytelling",
+    what: "Motion concepts and short-form animated storytelling.",
+    who: "Studios and brands.",
+  },
+  {
+    title: "Intellectual property development",
+    what: "Turning an idea into a structured, protectable property.",
+    who: "Original creators.",
+  },
+  {
+    title: "IP licensing and creative partnerships",
+    what: "Collaborations built around original properties.",
+    who: "Publishers and licensing partners.",
+  },
+  {
+    title: "Digital publishing and merchandise development",
+    what: "Digital release planning and merchandise concepts.",
+    who: "Studios and collaborators.",
+  },
 ];
 
 export const journal = [
-  { slug: "demo-first-sketches", title: "Demo article: first sketches", category: "Behind the scenes", demo: true,
-    summary: "Placeholder article.", body: ["Placeholder body. Replace with a real studio article."] },
-  { slug: "demo-building-a-world", title: "Demo article: building a world", category: "Worldbuilding", demo: true,
-    summary: "Placeholder article.", body: ["Placeholder body. Replace with a real studio article."] },
+  {
+    slug: "demo-first-sketches",
+    title: "Demo article: first sketches",
+    category: "Behind the scenes",
+    demo: true,
+    summary: "Placeholder article.",
+    body: ["Placeholder body. Replace with a real studio article."],
+  },
+  {
+    slug: "demo-building-a-world",
+    title: "Demo article: building a world",
+    category: "Worldbuilding",
+    demo: true,
+    summary: "Placeholder article.",
+    body: ["Placeholder body. Replace with a real studio article."],
+  },
 ];

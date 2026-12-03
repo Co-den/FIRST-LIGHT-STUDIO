@@ -1,7 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/session";
-import { setChapterPages, setChapterStatus, PublishError } from "@/lib/publishing";
+import {
+  setChapterPages,
+  setChapterStatus,
+  PublishError,
+} from "@/lib/publishing";
 
 async function run(fn) {
   try {
@@ -11,7 +15,11 @@ async function run(fn) {
     revalidatePath("/comics", "layout");
     return { ok: true };
   } catch (e) {
-    if (e instanceof PublishError) return { ok: false, error: e.message === e.code ? "Not allowed." : e.message };
+    if (e instanceof PublishError)
+      return {
+        ok: false,
+        error: e.message === e.code ? "Not allowed." : e.message,
+      };
     console.error(e);
     return { ok: false, error: "Something went wrong." };
   }

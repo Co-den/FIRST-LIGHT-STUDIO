@@ -12,8 +12,15 @@ export default async function Reset({ searchParams }) {
   async function action(fd) {
     "use server";
     const t = String(fd.get("token") || "");
-    const back = (m) => redirect(`/reset-password?token=${encodeURIComponent(t)}&error=${encodeURIComponent(m)}`);
-    if (!(await rateLimit(`reset-submit:${clientIp(await headers())}`, 20, 3600)).ok) back("Too many attempts. Try again later.");
+    const back = (m) =>
+      redirect(
+        `/reset-password?token=${encodeURIComponent(t)}&error=${encodeURIComponent(m)}`,
+      );
+    if (
+      !(await rateLimit(`reset-submit:${clientIp(await headers())}`, 20, 3600))
+        .ok
+    )
+      back("Too many attempts. Try again later.");
     const r = await performReset(t, String(fd.get("password") || ""));
     if (r.error) back(r.error);
     redirect("/login?reset=1");
@@ -21,12 +28,36 @@ export default async function Reset({ searchParams }) {
   return (
     <section className="mx-auto max-w-md px-5 pb-24 pt-36">
       <h1 className="font-display text-5xl">Choose a new password</h1>
-      {!token ? <p className="mt-6">This link is missing its token. <Link href="/forgot-password" className="text-sun underline">Request a new one</Link>.</p> : (
+      {!token ? (
+        <p className="mt-6">
+          This link is missing its token.{" "}
+          <Link href="/forgot-password" className="text-sun underline">
+            Request a new one
+          </Link>
+          .
+        </p>
+      ) : (
         <form action={action} className="mt-8 grid gap-5">
-          {error && <p role="alert" className="text-red-300">{error}</p>}
+          {error && (
+            <p role="alert" className="text-red-300">
+              {error}
+            </p>
+          )}
           <input type="hidden" name="token" value={token} />
-          <label className="font-head font-bold">New password (10+ characters)<input name="password" type="password" required minLength={10} autoComplete="new-password" className={inputCls} /></label>
-          <button className={`${primaryBtn} justify-self-start`}>Update password</button>
+          <label className="font-head font-bold">
+            New password (10+ characters)
+            <input
+              name="password"
+              type="password"
+              required
+              minLength={10}
+              autoComplete="new-password"
+              className={inputCls}
+            />
+          </label>
+          <button className={`${primaryBtn} justify-self-start`}>
+            Update password
+          </button>
         </form>
       )}
     </section>

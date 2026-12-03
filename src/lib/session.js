@@ -7,6 +7,10 @@ import { users } from "@/db/schema";
 export async function getCurrentUser() {
   const s = await auth();
   if (!s?.user?.id) return null;
-  const [u] = await db.select().from(users).where(eq(users.id, s.user.id)).limit(1);
+  const [u] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, s.user.id))
+    .limit(1);
   return u && u.status === "active" ? u : null;
 }

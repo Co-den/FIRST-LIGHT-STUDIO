@@ -9,7 +9,6 @@ import {
   useTransform,
 } from "motion/react";
 
-
 function ForestPlaceholder() {
   return (
     <svg
@@ -114,8 +113,9 @@ export default function Hero({ image }) {
           {...rise(0.45)}
           className="mx-auto mt-6 max-w-xl text-lg font-light leading-relaxed text-white/80"
         >
-          Original Faith base comics, graphic novels and animated worlds from an African
-          studio, and a home for independent creators to publish their own.
+          Original Faith base comics, graphic novels and animated worlds from an
+          African studio, and a home for independent creators to publish their
+          own.
         </motion.p>
         <motion.div
           {...rise(0.65)}

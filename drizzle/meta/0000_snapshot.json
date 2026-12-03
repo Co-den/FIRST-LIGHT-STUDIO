@@ -86,12 +86,8 @@
           "name": "chapter_pages_chapter_id_chapters_id_fk",
           "tableFrom": "chapter_pages",
           "tableTo": "chapters",
-          "columnsFrom": [
-            "chapter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["chapter_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -221,12 +217,8 @@
           "name": "chapters_series_id_series_id_fk",
           "tableFrom": "chapters",
           "tableTo": "series",
-          "columnsFrom": [
-            "series_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["series_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -289,12 +281,8 @@
           "name": "follows_user_id_users_id_fk",
           "tableFrom": "follows",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -302,12 +290,8 @@
           "name": "follows_series_id_series_id_fk",
           "tableFrom": "follows",
           "tableTo": "series",
-          "columnsFrom": [
-            "series_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["series_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -315,12 +299,8 @@
           "name": "follows_publisher_id_publishers_id_fk",
           "tableFrom": "follows",
           "tableTo": "publishers",
-          "columnsFrom": [
-            "publisher_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["publisher_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -415,12 +395,8 @@
           "name": "payments_subscription_id_subscriptions_id_fk",
           "tableFrom": "payments",
           "tableTo": "subscriptions",
-          "columnsFrom": [
-            "subscription_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["subscription_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -428,12 +404,8 @@
           "name": "payments_publisher_id_publishers_id_fk",
           "tableFrom": "payments",
           "tableTo": "publishers",
-          "columnsFrom": [
-            "publisher_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["publisher_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -644,12 +616,8 @@
           "name": "publishers_owner_user_id_users_id_fk",
           "tableFrom": "publishers",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -712,12 +680,8 @@
           "name": "reading_history_user_id_users_id_fk",
           "tableFrom": "reading_history",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -725,12 +689,8 @@
           "name": "reading_history_chapter_id_chapters_id_fk",
           "tableFrom": "reading_history",
           "tableTo": "chapters",
-          "columnsFrom": [
-            "chapter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["chapter_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -808,12 +768,8 @@
           "name": "reports_reporter_id_users_id_fk",
           "tableFrom": "reports",
           "tableTo": "users",
-          "columnsFrom": [
-            "reporter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reporter_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -821,12 +777,8 @@
           "name": "reports_series_id_series_id_fk",
           "tableFrom": "reports",
           "tableTo": "series",
-          "columnsFrom": [
-            "series_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["series_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -834,12 +786,8 @@
           "name": "reports_chapter_id_chapters_id_fk",
           "tableFrom": "reports",
           "tableTo": "chapters",
-          "columnsFrom": [
-            "chapter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["chapter_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -847,12 +795,8 @@
           "name": "reports_resolved_by_users_id_fk",
           "tableFrom": "reports",
           "tableTo": "users",
-          "columnsFrom": [
-            "resolved_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["resolved_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1006,12 +950,8 @@
           "name": "series_publisher_id_publishers_id_fk",
           "tableFrom": "series",
           "tableTo": "publishers",
-          "columnsFrom": [
-            "publisher_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["publisher_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1114,12 +1054,8 @@
           "name": "subscriptions_publisher_id_publishers_id_fk",
           "tableFrom": "subscriptions",
           "tableTo": "publishers",
-          "columnsFrom": [
-            "publisher_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["publisher_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1127,12 +1063,8 @@
           "name": "subscriptions_plan_id_plans_id_fk",
           "tableFrom": "subscriptions",
           "tableTo": "plans",
-          "columnsFrom": [
-            "plan_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["plan_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1232,77 +1164,42 @@
     "public.account_status": {
       "name": "account_status",
       "schema": "public",
-      "values": [
-        "active",
-        "suspended"
-      ]
+      "values": ["active", "suspended"]
     },
     "public.chapter_status": {
       "name": "chapter_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "scheduled",
-        "published",
-        "unpublished"
-      ]
+      "values": ["draft", "scheduled", "published", "unpublished"]
     },
     "public.pay_status": {
       "name": "pay_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "success",
-        "failed",
-        "refunded"
-      ]
+      "values": ["pending", "success", "failed", "refunded"]
     },
     "public.publisher_kind": {
       "name": "publisher_kind",
       "schema": "public",
-      "values": [
-        "official",
-        "independent"
-      ]
+      "values": ["official", "independent"]
     },
     "public.reader_mode": {
       "name": "reader_mode",
       "schema": "public",
-      "values": [
-        "vertical",
-        "paged"
-      ]
+      "values": ["vertical", "paged"]
     },
     "public.series_status": {
       "name": "series_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "ongoing",
-        "completed",
-        "hiatus",
-        "removed"
-      ]
+      "values": ["draft", "ongoing", "completed", "hiatus", "removed"]
     },
     "public.sub_status": {
       "name": "sub_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "active",
-        "cancelled",
-        "past_due",
-        "expired"
-      ]
+      "values": ["pending", "active", "cancelled", "past_due", "expired"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "reader",
-        "creator",
-        "admin"
-      ]
+      "values": ["reader", "creator", "admin"]
     }
   },
   "schemas": {},
