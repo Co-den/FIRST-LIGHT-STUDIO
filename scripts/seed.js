@@ -14,17 +14,18 @@ const db = drizzle(neon(DATABASE_URL));
 const email = ADMIN_EMAIL.toLowerCase();
 let [admin] = await db.select().from(users).where(eq(users.email, email)).limit(1);
 if (!admin) {
-  [admin] = await db.insert(users).values({ email, name: "FIRST LIGHT STUDIO", role: "admin", passwordHash: await bcrypt.hash(ADMIN_PASSWORD, 12) }).returning();
+  [admin] = await db.insert(users).values({ email, name: "FIRST LIGHT STUDIOS", role: "admin", passwordHash: await bcrypt.hash(ADMIN_PASSWORD, 12) }).returning();
 } else if (admin.role !== "admin") {
   [admin] = await db.update(users).set({ role: "admin" }).where(eq(users.id, admin.id)).returning();
 }
 const [official] = await db.select().from(publishers).where(eq(publishers.kind, "official")).limit(1);
 if (!official) {
-  await db.insert(publishers).values({ kind: "official", ownerUserId: admin.id, slug: "first-light-studio", displayName: "FIRST LIGHT STUDIO", feeExempt: true });
+  await db.insert(publishers).values({ kind: "official", ownerUserId: admin.id, slug: "first-light-studio", displayName: "FIRST LIGHT STUDIOS", feeExempt: true });
   await db.insert(auditLog).values({ actorId: admin.id, action: "publisher.fee_exempt_granted", targetType: "publisher", details: { via: "seed" } });
 } else if (!official.feeExempt) {
   await db.update(publishers).set({ feeExempt: true }).where(eq(publishers.id, official.id));
   await db.insert(auditLog).values({ actorId: admin.id, action: "publisher.fee_exempt_granted", targetType: "publisher", targetId: official.id, details: { via: "seed" } });
 }
+await db.update(publishers).set({ displayName: "FIRST LIGHT STUDIOS" }).where(eq(publishers.kind, "official"));
 console.log("Seed complete.");
 process.exit(0);

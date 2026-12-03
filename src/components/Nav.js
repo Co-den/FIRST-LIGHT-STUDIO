@@ -34,9 +34,9 @@ export default function Nav() {
   const accountLinks = me ? [dash, { label: "My library", href: "/library" }] : [];
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid || open ? "bg-night/95 backdrop-blur" : "bg-transparent"}`}>
+    <header className={`nav-in fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid || open ? "bg-night/95 backdrop-blur" : "bg-transparent"}`}>
       <nav aria-label="Main" className="mx-auto flex h-[4.5rem] w-[92%] max-w-6xl items-center justify-between">
-        <Link href="/" aria-label="FIRST LIGHT STUDIO home"><Logo /></Link>
+        <Link href="/" aria-label="FIRST LIGHT STUDIOS home"><Logo /></Link>
         <ul className="hidden items-center gap-5 md:flex">
           {nav.map((n, i) => (
             <li key={n.href}><Link href={n.href} aria-current={pathname === n.href ? "page" : undefined} className={`${linkCls} ${i === 0 || pathname === n.href ? "text-sun" : "text-white/80"}`}>{n.label}</Link></li>

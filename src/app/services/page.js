@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import { services } from "@/data/site";
-export const metadata = { title: "Services", description: "Creative capabilities of FIRST LIGHT STUDIO LTD." };
+export const metadata = { title: "Services", description: "Creative capabilities of FIRST LIGHT STUDIOS LTD." };
 export default function Services() {
   return (
     <>

@@ -39,7 +39,7 @@ export default async function ComicPage({ params, searchParams }) {
   }
   async function report(fd) {
     "use server";
-    try { await submitReport(await getCurrentUser(), d.s.id, fd.get("reason")); }
+    try { await submitReport(await getCurrentUser(), d.s.id, `[${String(fd.get("category") || "Other").slice(0, 60)}] ${String(fd.get("reason") || "")}`); }
     catch (e) { if (e instanceof ModerationError) redirect(`${back}?rerror=${encodeURIComponent(e.message)}`); throw e; }
     redirect(`${back}?reported=1`);
   }
@@ -64,6 +64,7 @@ export default async function ComicPage({ params, searchParams }) {
           <summary className="cursor-pointer text-mist">Report this comic</summary>
           {user ? (
             <form action={report} className="mt-3 grid gap-3">
+              <label className="font-head font-bold">Concern<select name="category" className={inputCls}><option>Not consistent with the faith-based guidelines</option><option>Copyright concern</option><option>Other</option></select></label>
               <label className="font-head font-bold">What is wrong?<textarea name="reason" rows={3} required minLength={10} maxLength={1000} className={inputCls} /></label>
               <button className="justify-self-start border border-white/40 px-4 py-2 font-head font-bold">Send report</button>
             </form>

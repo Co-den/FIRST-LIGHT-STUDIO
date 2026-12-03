@@ -1,5 +1,5 @@
 import ContactForm from "./ContactForm";
-export const metadata = { title: "Contact", description: "Reach FIRST LIGHT STUDIO LTD about collaborations, publishing and licensing." };
+export const metadata = { title: "Contact", description: "Reach FIRST LIGHT STUDIOS LTD about collaborations, publishing and licensing." };
 
 export default function ContactPage() {
   return (

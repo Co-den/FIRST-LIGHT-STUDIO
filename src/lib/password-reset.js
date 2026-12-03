@@ -16,7 +16,7 @@ export async function requestReset(email, ip) {
   const { token, hash } = newToken();
   await db.insert(passwordResets).values({ userId: u.id, tokenHash: hash, expiresAt: new Date(Date.now() + 60 * 60 * 1000) });
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  await sendEmail({ to: e, subject: "Reset your FIRST LIGHT STUDIO password", text: `Use this link within one hour to choose a new password:\n\n${base}/reset-password?token=${token}\n\nIf you did not ask for this, ignore this email.` });
+  await sendEmail({ to: e, subject: "Reset your FIRST LIGHT STUDIOS password", text: `Use this link within one hour to choose a new password:\n\n${base}/reset-password?token=${token}\n\nIf you did not ask for this, ignore this email.` });
 }
 
 export async function performReset(token, password) {

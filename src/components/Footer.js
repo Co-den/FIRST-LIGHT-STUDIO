@@ -2,16 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { nav, moreNav, site } from "@/data/site";
 
-const legal = [{ label: "Terms of Service", href: "/legal/creator-terms" }, { label: "Privacy Policy", href: "/legal/privacy" }, { label: "Copyright", href: "/legal/takedown" }, { label: "Support", href: "/contact" }];
+const legal = [{ label: "Publishing Guidelines", href: "/legal/publishing-guidelines" }, { label: "Terms of Service", href: "/legal/creator-terms" }, { label: "Privacy Policy", href: "/legal/privacy" }, { label: "Copyright", href: "/legal/takedown" }, { label: "Support", href: "/contact" }];
 const row = "flex flex-wrap justify-center gap-x-4 gap-y-1";
 
 export default function Footer() {
   const browse = [...nav, ...moreNav.filter((n) => !["Legal", "Privacy", "Contact"].includes(n.label))];
   return (
     <footer className="mt-24 px-5 pb-10 pt-6 text-center text-[0.6875rem] text-mist">
-      <Image src="/brand/logo.png" alt="FIRST LIGHT STUDIOS LTD." width={1000} height={920} className="mx-auto mb-6 h-28 w-auto" />
+      <Image src="/brand/logo-white.png" alt="FIRST LIGHT STUDIOS LTD." width={800} height={191} className="mx-auto mb-6 h-12 w-auto" />
       <ul className={row}>{browse.map((n) => <li key={n.href}><Link href={n.href} className="text-sun hover:underline">{n.label}</Link></li>)}</ul>
-      <p className="mt-4">© {new Date().getFullYear()} {site.legalName}. Read and publish indie comics online.</p>
+      <p className="mt-4">© {new Date().getFullYear()} {site.legalName}. Faith-based comics and webtoons.</p>
       <ul className={`${row} mt-2`}>
         <li><Link href="/creator" className="text-sun hover:underline">Publish your comic</Link></li>
         {legal.map((n) => <li key={n.href}><Link href={n.href} className="text-sun hover:underline">{n.label}</Link></li>)}

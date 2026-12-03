@@ -1,4 +1,4 @@
-# FIRST LIGHT STUDIO LTD website
+# FIRST LIGHT STUDIOS LTD website
 
 Next.js 15 (App Router, JavaScript), Tailwind 4, Motion, Lucide.
 

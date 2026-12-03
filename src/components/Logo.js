@@ -1,11 +1,7 @@
 import Image from "next/image";
 
-// Horizontal lockup built from the supplied logo artwork: gold emblem + white wordmark.
+// Official light logo lockup (icon + wordmark) for dark backgrounds, per the brand guidelines.
+// Do not recolour, stretch, skew, rotate or add effects. Keep clear space of one cap height around it.
 export default function Logo({ className = "" }) {
-  return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
-      <Image src="/brand/emblem.png" alt="" width={1000} height={518} priority className="h-10 w-auto" />
-      <Image src="/brand/wordmark.png" alt="FIRST LIGHT STUDIOS LTD." width={1000} height={261} priority className="h-8 w-auto" />
-    </span>
-  );
+  return <Image src="/brand/logo-white.png" alt="FIRST LIGHT STUDIOS LTD." width={800} height={191} priority className={`h-11 w-auto ${className}`} />;
 }

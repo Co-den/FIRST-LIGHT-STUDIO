@@ -8,7 +8,7 @@ export default function ComicCard({ item, priority = false }) {
   const meta = [latest ? `Latest: chapter ${latest}` : null, s.status].filter(Boolean).join(" · ");
   return (
     <Link href={`/comics/${s.slug}`} className="group block">
-      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-amber">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-amber shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl">
         {s.coverUrl
           ? <Image src={s.coverUrl} alt={`Cover of ${s.title}`} fill priority={priority} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 22vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none" />
           : <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-forest via-midnight to-night" />}

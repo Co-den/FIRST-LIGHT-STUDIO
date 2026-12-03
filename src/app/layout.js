@@ -1,10 +1,10 @@
-import { Nunito } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { site } from "@/data/site";
 
-const source = Nunito({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-main", display: "swap" });
+const source = Montserrat({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-main", display: "swap" });
 
 export const metadata = {
   ...(site.url && { metadataBase: new URL(site.url) }),

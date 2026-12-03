@@ -4,7 +4,7 @@ import { listPublic } from "@/lib/catalog";
 import { inputCls } from "@/lib/ui";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Comics", description: "Read comics and webtoons from FIRST LIGHT STUDIO and independent creators." };
+export const metadata = { title: "Comics", description: "Read comics and webtoons from FIRST LIGHT STUDIOS and independent creators." };
 
 export default async function Comics({ searchParams }) {
   const sp = await searchParams;
@@ -15,7 +15,7 @@ export default async function Comics({ searchParams }) {
   try { items = await listPublic({ q, kind: by || undefined, sort }); } catch (e) { console.error("comics query failed", e); failed = true; }
   return (
     <>
-      <PageHeader title="Comics" intro="Studio originals and independent creators. Search, filter and read." />
+      <PageHeader title="Comics" intro="Faith-based comics and webtoons from the studio and independent creators." />
       <div className="mx-auto max-w-7xl px-5 pb-24 lg:px-8">
         <form role="search" className="mb-10 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
           <label className="sr-only" htmlFor="q">Search titles</label>

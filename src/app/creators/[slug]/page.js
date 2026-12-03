@@ -42,6 +42,7 @@ export default async function CreatorPage({ params }) {
         {p.bannerUrl && <Image src={p.bannerUrl} alt="" width={1200} height={300} priority className="mb-6 h-auto w-full object-cover" />}
         {p.avatarUrl && <Image src={p.avatarUrl} alt={`${p.displayName} profile picture`} width={96} height={96} className="mb-4 h-24 w-24 object-cover" />}
         {p.bio && <p className="text-lg leading-relaxed">{p.bio}</p>}
+        {p.creativeFocus && <p className="mt-3 text-sm text-mist"><strong className="text-white">Creative focus:</strong> {p.creativeFocus}</p>}
         {Array.isArray(p.socialLinks) && p.socialLinks.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-4">{p.socialLinks.filter((l) => l.href?.startsWith("https://")).map((l) => <li key={l.href}><a href={l.href} rel="noopener noreferrer nofollow" className="text-sun underline">{l.label}</a></li>)}</ul>
         )}

@@ -1,6 +1,6 @@
 import PageHeader from "@/components/PageHeader";
 import { characters, projects } from "@/data/site";
-export const metadata = { title: "Characters", description: "Character profiles from FIRST LIGHT STUDIO worlds." };
+export const metadata = { title: "Characters", description: "Character profiles from FIRST LIGHT STUDIOS worlds." };
 export default function Characters() {
   return (
     <>

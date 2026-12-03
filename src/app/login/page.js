@@ -2,14 +2,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
+import { safeNext } from "@/lib/redirects";
 
 export const metadata = { title: "Sign in" };
 export default async function Login({ searchParams }) {
-  const { error, reset } = await searchParams;
+  const { error, reset, next } = await searchParams;
+  const dest = safeNext(next, "/admin");
   async function action(fd) {
     "use server";
-    try { await signIn("credentials", { email: fd.get("email"), password: fd.get("password"), redirectTo: "/admin" }); }
-    catch (e) { if (e instanceof AuthError) redirect("/login?error=1"); throw e; }
+    try { await signIn("credentials", { email: fd.get("email"), password: fd.get("password"), redirectTo: dest }); }
+    catch (e) { if (e instanceof AuthError) redirect(`/login?error=1&next=${encodeURIComponent(dest)}`); throw e; }
   }
   return (
     <section className="mx-auto max-w-md px-5 pb-24 pt-36">
@@ -22,7 +24,7 @@ export default async function Login({ searchParams }) {
         <button className="rounded-sm bg-sun px-6 py-3 font-head font-bold text-night">Sign in</button>
       </form>
       <p className="mt-6 text-mist"><Link href="/forgot-password" className="text-sun underline">Forgot password?</Link></p>
-      <p className="mt-2 text-mist">No account? <Link href="/register" className="text-sun underline">Register</Link></p>
+      <p className="mt-2 text-mist">No account? <Link href={next ? `/register?next=${encodeURIComponent(dest)}` : "/register"} className="text-sun underline">Register</Link></p>
     </section>
   );
 }

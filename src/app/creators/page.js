@@ -4,14 +4,14 @@ import { listCreators } from "@/lib/catalog";
 import { publisherLabel } from "@/lib/publisher-label";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Creators", description: "Creators publishing on FIRST LIGHT STUDIO." };
+export const metadata = { title: "Creators", description: "Creators publishing on FIRST LIGHT STUDIOS." };
 
 export default async function Creators() {
   let rows = [], failed = false;
   try { rows = await listCreators(); } catch (e) { console.error("creators query failed", e); failed = true; }
   return (
     <>
-      <PageHeader title="Creators" intro="Everyone with published work on the platform." />
+      <PageHeader title="Creators" intro="Faith-based creators with published work on the platform." />
       <div className="mx-auto max-w-4xl px-5 pb-24">
         {failed ? <p role="alert" className="text-red-300">Creators could not be loaded right now.</p>
           : rows.length === 0 ? <p className="text-mist">No creators have published yet.</p>

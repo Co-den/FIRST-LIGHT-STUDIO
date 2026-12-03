@@ -11,3 +11,12 @@ export function parseSocialLinks(text) {
   }
   return links.length > 5 ? { error: "Add at most 5 links." } : { links };
 }
+
+/** Creator intake: a name, a described creative focus, and an acknowledgment of the faith-based guidelines. */
+export function validateCreatorIntake({ name, focus, acknowledged }) {
+  const n = String(name || "").trim(), f = String(focus || "").trim();
+  if (n.length < 2 || n.length > 60) return { error: "Display name must be 2 to 60 characters." };
+  if (f.length < 20 || f.length > 500) return { error: "Describe your storytelling or creative focus in 20 to 500 characters." };
+  if (!acknowledged) return { error: "Please acknowledge the Faith-Based Publishing Guidelines to continue." };
+  return { name: n, focus: f };
+}

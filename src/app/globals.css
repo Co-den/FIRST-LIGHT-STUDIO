@@ -2,13 +2,13 @@
 
 /* Design tokens: cinematic dark palette with one restrained cool accent. */
 @theme {
-  /* Sampled from the reference screenshot */
-  --color-night: #101314;    /* page background */
-  --color-midnight: #161b1d; /* panels and cards */
-  --color-forest: #00323c;   /* teal feature and CTA panels */
-  --color-amber: #1e3237;    /* icon tiles, placeholder fills */
-  --color-sun: #d99b35;      /* brand gold, from the logo gradient (#c88418 to #e8b14f) */
-  --color-mist: #a3adb0;     /* muted text */
+  /* FIRST LIGHT STUDIOS brand guidelines (Nov 2026): gold #C27B0C, navy #0B1020, Montserrat */
+  --color-night: #0b1020;    /* brand navy, page background */
+  --color-midnight: #141a2c; /* panels and cards: navy lifted slightly */
+  --color-forest: #c27b0c;   /* prominent panels use brand gold (legacy class name) */
+  --color-amber: #1a2238;    /* icon tiles, placeholder fills */
+  --color-sun: #c27b0c;      /* brand gold accent */
+  --color-mist: #a7afc0;     /* muted text */
   --color-line: rgb(255 255 255 / 0.1);
   --font-display: var(--font-main), system-ui, sans-serif;
   --font-head: var(--font-main), system-ui, sans-serif;
@@ -21,16 +21,28 @@ body { font-family: var(--font-body); overflow-x: hidden; line-height: 1.6; }
 h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
 :focus-visible { outline: 2px solid var(--color-sun); outline-offset: 3px; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgb(255 255 255 / 0.18); border-radius: 0.4rem; background: #1b2224; padding: 0.55rem 1.1rem; font-size: 0.8rem; font-weight: 700; color: #fff; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
-.btn:hover { background: #242c2f; }
-.btn-primary { background: var(--color-sun); border-color: var(--color-sun); color: #1c1303; }
-.btn-primary:hover { background: #e8b14f; border-color: #e8b14f; }
+.btn { display: inline-flex; will-change: transform; align-items: center; justify-content: center; border: 1px solid rgb(255 255 255 / 0.18); border-radius: 0.4rem; background: #1a2238; padding: 0.55rem 1.1rem; font-size: 0.8rem; font-weight: 700; color: #fff; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.2s var(--ease-cine), box-shadow 0.2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgb(0 0 0 / 0.35); }
+.btn:active { transform: translateY(0) scale(0.97); box-shadow: none; }
+.btn:hover { background: #232c47; }
+.btn-primary { background: var(--color-sun); border-color: var(--color-sun); color: #fff; }
+.btn-primary:hover { background: #d18a1a; border-color: #d18a1a; }
+.btn-dark { background: #0b1020; border-color: #0b1020; color: #fff; }
+.btn-dark:hover { background: #1a2238; border-color: #1a2238; }
 @media (min-width: 1024px) { html { font-size: 112.5%; } }
 @media (min-width: 1440px) { html { font-size: 125%; } }
 .scroll-row { scrollbar-width: thin; scrollbar-color: #3a4548 transparent; }
 .eyebrow { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--color-mist); }
 
+@keyframes drift { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.12) translate3d(-2%, 1.5%, 0); } }
+@keyframes page-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes nav-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+.animate-drift { animation: drift 30s ease-in-out infinite alternate; }
+.page-fade { animation: page-fade 0.5s var(--ease-cine) both; }
+.nav-in { animation: nav-in 0.6s var(--ease-cine) both; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .btn:hover { transform: none; }
 }

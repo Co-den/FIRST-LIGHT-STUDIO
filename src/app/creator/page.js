@@ -16,24 +16,30 @@ import { inputCls, primaryBtn } from "@/lib/ui";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Creator dashboard", robots: { index: false } };
 
-export default async function Creator() {
+export default async function Creator({ searchParams }) {
+  const { error } = await searchParams;
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/register?next=/creator");
   if (user.role === "admin") redirect("/admin");
   const publisher = await getOwnPublisher(user.id);
 
   if (!publisher) {
     async function join(fd) {
       "use server";
-      await becomeCreator(await getCurrentUser(), fd.get("name"));
+      const r = await becomeCreator(await getCurrentUser(), fd.get("name"), fd.get("focus"), fd.get("ack") === "on");
       revalidatePath("/creator");
+      if (r?.error) redirect(`/creator?error=${encodeURIComponent(r.error)}`);
     }
     return (
       <section className="mx-auto max-w-xl px-5 pb-24 pt-36">
         <h1 className="font-display text-5xl">Publish your comic</h1>
-        <p className="mt-4 text-mist">Create a creator profile to start drafting. Publishing chapters to readers requires an active creator subscription.</p>
+        {error && <p role="alert" className="mt-4 text-red-300">{error}</p>}
+        <p className="mt-4 text-mist">FIRST LIGHT STUDIOS is a faith-based studio, and this publishing platform is exclusively for faith-based artists and faith-based comics or visual stories. Create a creator profile to start drafting. Publishing chapters to readers requires an active creator subscription.</p>
+        <p className="mt-3 text-sm"><Link href="/legal/publishing-guidelines" className="text-sun underline">Read the Faith-Based Publishing Guidelines</Link></p>
         <form action={join} className="mt-8 grid gap-4">
           <label className="font-head font-bold">Creator or pen name<input name="name" required minLength={2} maxLength={60} className={inputCls} /></label>
+          <label className="font-head font-bold">Your storytelling or creative focus<textarea name="focus" rows={4} required minLength={20} maxLength={500} className={inputCls} /></label>
+          <label className="flex gap-3 text-sm"><input type="checkbox" name="ack" required /> I have read the Faith-Based Publishing Guidelines and understand this platform is exclusively for faith-based creators and content.</label>
           <button className={`${primaryBtn} justify-self-start`}>Create creator profile</button>
         </form>
       </section>
@@ -46,7 +52,7 @@ export default async function Creator() {
   const list = await db.select().from(series).where(eq(series.publisherId, publisher.id));
   async function accept(fd) {
     "use server";
-    await acceptTerms(await getCurrentUser(), fd.get("own") === "on", fd.get("terms") === "on");
+    await acceptTerms(await getCurrentUser(), fd.get("own") === "on", fd.get("terms") === "on" && fd.get("faith") === "on");
     revalidatePath("/creator");
   }
   async function create(fd) {
@@ -62,6 +68,7 @@ export default async function Creator() {
         <form action={accept} className="mt-6 grid gap-3 border border-sun/50 p-4">
           <p className="font-head font-bold">Before you can publish</p>
           <label className="flex gap-3 text-sm"><input type="checkbox" name="own" required /> I confirm that I own, or am authorized to publish, all content I submit.</label>
+          <label className="flex gap-3 text-sm"><input type="checkbox" name="faith" required /> I confirm my work is consistent with the <Link href="/legal/publishing-guidelines" className="text-sun underline">Faith-Based Publishing Guidelines</Link>.</label>
           <label className="flex gap-3 text-sm"><input type="checkbox" name="terms" required /> I accept the <Link href="/legal/creator-terms" className="text-sun underline">Creator Terms</Link>, <Link href="/legal/content-policy" className="text-sun underline">Content Policy</Link> and <Link href="/legal/ip-policy" className="text-sun underline">IP Policy</Link> (version {POLICY_VERSION}).</label>
           <button className={`${primaryBtn} justify-self-start`}>Confirm and accept</button>
         </form>

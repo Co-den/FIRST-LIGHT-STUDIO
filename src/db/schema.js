@@ -24,7 +24,7 @@ export const publishers = pgTable("publishers", {
   ownerUserId: uuid("owner_user_id").notNull().references(() => users.id),
   slug: text("slug").notNull(), displayName: text("display_name").notNull(),
   feeExempt: boolean("fee_exempt").notNull().default(false), // explicit entitlement, changed only by audited admin/seed action
-  bio: text("bio"), avatarUrl: text("avatar_url"), bannerUrl: text("banner_url"),
+  creativeFocus: text("creative_focus"), bio: text("bio"), avatarUrl: text("avatar_url"), bannerUrl: text("banner_url"),
   socialLinks: jsonb("social_links").notNull().default([]), ...stamps,
 }, (t) => [uniqueIndex("publishers_slug_uq").on(t.slug), index("publishers_owner_idx").on(t.ownerUserId)]);
 

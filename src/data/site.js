@@ -1,14 +1,14 @@
 // Single source of truth. Replace demo values with approved studio content.
 export const site = {
-  legalName: "FIRST LIGHT STUDIO LTD",
-  brandName: "FIRST LIGHT STUDIO",
+  legalName: "FIRST LIGHT STUDIOS LTD",
+  brandName: "FIRST LIGHT STUDIOS",
   url: process.env.NEXT_PUBLIC_SITE_URL || "",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "", // never invented
   socials: [], // add { label, href } only with real URLs
   // Set NEXT_PUBLIC_HERO_IMAGE to a file you have added under /public (e.g. /images/hero/hero.jpg). Null shows the built-in placeholder composition.
   heroImage: process.env.NEXT_PUBLIC_HERO_IMAGE || null,
   description:
-    "FIRST LIGHT STUDIO LTD is a Nigerian creative studio developing original comics, graphic novels, animation and intellectual properties.",
+    "FIRST LIGHT STUDIOS LTD is a faith-based creative studio publishing comics, webtoons and visual stories rooted in biblical truth and Christian values.",
 };
 
 export const nav = [
