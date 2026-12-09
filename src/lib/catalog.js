@@ -9,6 +9,7 @@ import {
   isNotNull,
   lte,
   max,
+  sql,
 } from "drizzle-orm";
 import { db } from "@/db";
 import { chapters, publishers, series, users } from "@/db/schema";
@@ -23,6 +24,7 @@ export async function listPublic({
   sort = "latest",
   limit = 48,
   featured = false,
+  genre = "",
 } = {}) {
   const last = max(chapters.publishedAt),
     latest = max(chapters.number);
@@ -34,6 +36,8 @@ export async function listPublic({
   ];
   if (q) conds.push(ilike(series.title, `%${esc(q)}%`));
   if (kind) conds.push(eq(publishers.kind, kind));
+  if (genre)
+    conds.push(sql`${series.genres} @> ${JSON.stringify([genre])}::jsonb`);
   if (featured) conds.push(eq(series.featured, true));
   return db
     .select({ s: series, p: publishers, last, latest })

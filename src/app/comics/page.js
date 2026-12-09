@@ -2,6 +2,7 @@ import ComicCard from "@/components/ComicCard";
 import PageHeader from "@/components/PageHeader";
 import { listPublic } from "@/lib/catalog";
 import { inputCls } from "@/lib/ui";
+import { GENRES } from "@/lib/genres";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -16,11 +17,12 @@ export default async function Comics({ searchParams }) {
     .trim()
     .slice(0, 80);
   const by = sp.by === "official" || sp.by === "independent" ? sp.by : "";
+  const genre = GENRES.includes(sp.genre) ? sp.genre : "";
   const sort = sp.sort === "title" ? "title" : "latest";
   let items = [],
     failed = false;
   try {
-    items = await listPublic({ q, kind: by || undefined, sort });
+    items = await listPublic({ q, kind: by || undefined, sort, genre });
   } catch (e) {
     console.error("comics query failed", e);
     failed = true;
@@ -34,7 +36,7 @@ export default async function Comics({ searchParams }) {
       <div className="mx-auto max-w-7xl px-5 pb-24 lg:px-8">
         <form
           role="search"
-          className="mb-10 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]"
+          className="mb-10 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto_auto]"
         >
           <label className="sr-only" htmlFor="q">
             Search titles
@@ -59,6 +61,20 @@ export default async function Comics({ searchParams }) {
             <option value="official">Studio originals</option>
             <option value="independent">Independent creators</option>
           </select>
+          <label className="sr-only" htmlFor="genre">
+            Genre
+          </label>
+          <select
+            id="genre"
+            name="genre"
+            defaultValue={genre}
+            className={`${inputCls} !mt-0`}
+          >
+            <option value="">All genres</option>
+            {GENRES.map((g) => (
+              <option key={g}>{g}</option>
+            ))}
+          </select>
           <label className="sr-only" htmlFor="sort">
             Sort
           </label>
@@ -79,7 +95,7 @@ export default async function Comics({ searchParams }) {
           </p>
         ) : items.length === 0 ? (
           <p className="text-mist">
-            {q || by
+            {q || by || genre
               ? "No comics match those filters."
               : "No comics have been published yet."}
           </p>

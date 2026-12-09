@@ -1,11 +1,20 @@
-import { and, count, eq, max } from "drizzle-orm";
+import { and, count, eq, inArray, max } from "drizzle-orm";
 import { db } from "@/db";
-import { publishers, series, chapters, chapterPages } from "@/db/schema";
+import {
+  publishers,
+  series,
+  chapters,
+  chapterPages,
+  follows,
+  readingHistory,
+  reports,
+} from "@/db/schema";
 import { getLatestSubscription } from "./billing";
 import { getLimits, usedBytes } from "./quota";
 import { checkQuota } from "./quota-utils";
 import { hasAcceptedTerms } from "./terms";
 import { audit } from "./audit";
+import { cleanSeriesInput } from "./series-utils";
 import {
   canManagePublisherContent,
   canPublish,
@@ -218,5 +227,128 @@ export async function setChapterStatus(user, chapterId, status, publishAt) {
     action: `chapter.${status}`,
     targetType: "chapter",
     targetId: chapterId,
+  });
+}
+
+async function loadSeriesCtx(seriesId) {
+  const [row] = await db
+    .select({ s: series, p: publishers })
+    .from(series)
+    .innerJoin(publishers, eq(series.publisherId, publishers.id))
+    .where(eq(series.id, seriesId))
+    .limit(1);
+  return row;
+}
+
+export async function updateSeries(user, seriesId, input) {
+  const row = await loadSeriesCtx(seriesId);
+  if (
+    !row ||
+    !canManagePublisherContent(user, row.p) ||
+    row.s.status === "removed"
+  )
+    throw new PublishError("forbidden");
+  const v = cleanSeriesInput(input);
+  if (v.error) throw new PublishError("invalid", v.error);
+  await db
+    .update(series)
+    .set({ ...v.value, updatedAt: new Date() })
+    .where(eq(series.id, seriesId));
+  await audit({
+    actorId: user.id,
+    action: "series.updated",
+    targetType: "series",
+    targetId: seriesId,
+  });
+}
+
+/** Blocked while any chapter is published or any report exists. Image files in cloud storage are not removed. */
+export async function deleteSeries(user, seriesId) {
+  const row = await loadSeriesCtx(seriesId);
+  if (!row || !canManagePublisherContent(user, row.p))
+    throw new PublishError("forbidden");
+  const chs = await db
+    .select({ id: chapters.id, status: chapters.status })
+    .from(chapters)
+    .where(eq(chapters.seriesId, seriesId));
+  if (chs.some((c) => c.status === "published"))
+    throw new PublishError(
+      "invalid",
+      "Unpublish all chapters before deleting this series.",
+    );
+  const [rep] = await db
+    .select({ id: reports.id })
+    .from(reports)
+    .where(eq(reports.seriesId, seriesId))
+    .limit(1);
+  if (rep)
+    throw new PublishError(
+      "invalid",
+      "This comic has reports on record, so it cannot be deleted. Set its status to draft instead.",
+    );
+  const ids = chs.map((c) => c.id);
+  if (ids.length)
+    await db
+      .delete(readingHistory)
+      .where(inArray(readingHistory.chapterId, ids));
+  await db.delete(follows).where(eq(follows.seriesId, seriesId));
+  await db.delete(chapters).where(eq(chapters.seriesId, seriesId)); // chapter pages cascade
+  await db.delete(series).where(eq(series.id, seriesId));
+  await audit({
+    actorId: user.id,
+    action: "series.deleted",
+    targetType: "series",
+    targetId: seriesId,
+    details: { title: row.s.title },
+  });
+}
+
+export async function updateChapter(user, chapterId, input) {
+  const ctx = await loadChapterContext(chapterId);
+  if (!ctx || !canManagePublisherContent(user, ctx.publisher))
+    throw new PublishError("forbidden");
+  const title = String(input.title || "").trim(),
+    description = String(input.description || "").trim();
+  if (!title || title.length > 120)
+    throw new PublishError(
+      "invalid",
+      "Chapter title must be 1 to 120 characters.",
+    );
+  if (description.length > 500)
+    throw new PublishError(
+      "invalid",
+      "Description must be 500 characters or fewer.",
+    );
+  await db
+    .update(chapters)
+    .set({ title, description: description || null, updatedAt: new Date() })
+    .where(eq(chapters.id, chapterId));
+  await audit({
+    actorId: user.id,
+    action: "chapter.updated",
+    targetType: "chapter",
+    targetId: chapterId,
+  });
+}
+
+export async function deleteChapter(user, chapterId) {
+  const ctx = await loadChapterContext(chapterId);
+  if (!ctx || !canManagePublisherContent(user, ctx.publisher))
+    throw new PublishError("forbidden");
+  if (ctx.chapter.status === "published")
+    throw new PublishError(
+      "invalid",
+      "Unpublish this chapter before deleting it.",
+    );
+  await db
+    .delete(readingHistory)
+    .where(eq(readingHistory.chapterId, chapterId));
+  await db.delete(chapters).where(eq(chapters.id, chapterId)); // pages cascade
+  await audit({
+    actorId: user.id,
+    action: "chapter.deleted",
+    targetType: "chapter",
+    targetId: chapterId,
+    details: { number: ctx.chapter.number },
   });
 }

@@ -6,12 +6,15 @@ import { chapterPages, chapters, publishers, series } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { isAdmin } from "@/lib/permissions";
 import ChapterEditor from "@/components/ChapterEditor";
+import ChapterMetaForm from "@/components/ChapterMetaForm";
+import { saveChapter, removeChapter } from "@/app/manage-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Chapter", robots: { index: false } };
 
-export default async function ChapterAdmin({ params }) {
+export default async function ChapterAdmin({ params, searchParams }) {
   const { id } = await params;
+  const sp = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!isAdmin(user)) redirect("/");
@@ -36,6 +39,17 @@ export default async function ChapterAdmin({ params }) {
       <h1 className="mt-2 font-display text-5xl">
         Ch. {row.c.number}: {row.c.title}
       </h1>
+      <ChapterMetaForm
+        chapter={row.c}
+        sp={sp}
+        action={saveChapter.bind(null, id, `/admin/chapters/${id}`)}
+        deleteAction={removeChapter.bind(
+          null,
+          id,
+          `/admin/chapters/${id}`,
+          `/admin/series/${row.s.id}`,
+        )}
+      />
       <ChapterEditor
         chapterId={id}
         publisherId={row.p.id}

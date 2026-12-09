@@ -65,6 +65,7 @@ export const users = pgTable(
   (t) => [uniqueIndex("users_email_uq").on(t.email)],
 );
 
+// One publisher per creator, plus exactly one "official" row for the studio.
 export const publishers = pgTable(
   "publishers",
   {
@@ -75,7 +76,7 @@ export const publishers = pgTable(
       .references(() => users.id),
     slug: text("slug").notNull(),
     displayName: text("display_name").notNull(),
-    feeExempt: boolean("fee_exempt").notNull().default(false),
+    feeExempt: boolean("fee_exempt").notNull().default(false), // explicit entitlement, changed only by audited admin/seed action
     creativeFocus: text("creative_focus"),
     bio: text("bio"),
     avatarUrl: text("avatar_url"),
@@ -89,6 +90,7 @@ export const publishers = pgTable(
   ],
 );
 
+// Prices and intervals are data, not code. Amounts in minor units (kobo).
 export const plans = pgTable(
   "plans",
   {
@@ -165,6 +167,8 @@ export const series = pgTable(
     status: seriesStatus("status").notNull().default("draft"),
     mode: readerMode("mode").notNull().default("vertical"),
     featured: boolean("featured").notNull().default(false),
+    ageRating: text("age_rating").notNull().default("all"),
+    scriptureRefs: jsonb("scripture_refs").notNull().default([]),
     ...stamps,
   },
   (t) => [

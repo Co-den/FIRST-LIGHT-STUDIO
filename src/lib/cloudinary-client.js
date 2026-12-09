@@ -33,33 +33,10 @@ export async function uploadImage(file, publisherId, onProgress) {
     );
     x.upload.onprogress = (e) =>
       e.lengthComputable && onProgress?.(e.loaded / e.total);
-    x.onload = () => {
-      let result;
-
-      try {
-        result = JSON.parse(x.responseText);
-      } catch {
-        reject(new Error(`Cloudinary returned HTTP ${x.status}.`));
-        return;
-      }
-
-      if (x.status >= 200 && x.status < 300) {
-        resolve(result);
-      } else {
-        console.error("Cloudinary upload failed:", {
-          status: x.status,
-          error: result.error?.message,
-          code: result.error?.http_code,
-        });
-
-        reject(
-          new Error(
-            result.error?.message ||
-            `Cloudinary upload failed with HTTP ${x.status}.`
-          )
-        );
-      }
-    };
+    x.onload = () =>
+      x.status === 200
+        ? resolve(JSON.parse(x.responseText))
+        : reject(new Error("Upload rejected by storage."));
     x.onerror = () => reject(new Error("Network error during upload."));
     x.send(fd);
   });

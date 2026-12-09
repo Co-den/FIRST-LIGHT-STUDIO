@@ -15,6 +15,7 @@ import {
 } from "@/lib/moderation";
 import { isFollowingSeries, toggleFollowSeries } from "@/lib/library";
 import { inputCls } from "@/lib/ui";
+import { AGE_LABELS } from "@/lib/genres";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,18 @@ async function load(slug) {
 }
 export async function generateMetadata({ params }) {
   const d = await load((await params).slug);
-  return d ? { title: d.s.title, description: d.s.synopsis || undefined } : {};
+  return d
+    ? {
+        title: d.s.title,
+        description: d.s.synopsis || undefined,
+        openGraph: {
+          title: d.s.title,
+          description: d.s.synopsis || undefined,
+          images: d.s.coverUrl ? [d.s.coverUrl] : undefined,
+        },
+        twitter: { card: d.s.coverUrl ? "summary_large_image" : "summary" },
+      }
+    : {};
 }
 export default async function ComicPage({ params, searchParams }) {
   const d = await load((await params).slug);
@@ -98,6 +110,30 @@ export default async function ComicPage({ params, searchParams }) {
         </p>
         {d.s.synopsis && (
           <p className="mt-4 text-lg leading-relaxed">{d.s.synopsis}</p>
+        )}
+        <ul className="mt-4 flex flex-wrap gap-2 text-xs">
+          <li className="rounded-full border border-line px-3 py-1">
+            {AGE_LABELS[d.s.ageRating] || "All ages"}
+          </li>
+          {(d.s.genres || []).map((g) => (
+            <li
+              key={g}
+              className="rounded-full bg-midnight px-3 py-1 text-mist"
+            >
+              {g}
+            </li>
+          ))}
+        </ul>
+        {(d.s.scriptureRefs || []).length > 0 && (
+          <p className="mt-4 text-sm text-mist">
+            <strong className="text-white">Scripture:</strong>{" "}
+            {d.s.scriptureRefs.join(" · ")}
+          </p>
+        )}
+        {d.s.description && (
+          <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-mist">
+            {d.s.description}
+          </p>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {d.list.length > 0 && (

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import ImageField from "@/components/ImageField";
 import { saveCover } from "@/app/media-actions";
+import SeriesEditForm from "@/components/SeriesEditForm";
+import { saveSeries, removeSeries } from "@/app/manage-actions";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { asc, eq } from "drizzle-orm";
@@ -13,8 +15,9 @@ import { createChapter } from "@/lib/publishing";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Series", robots: { index: false } };
 
-export default async function SeriesAdmin({ params }) {
+export default async function SeriesAdmin({ params, searchParams }) {
   const { id } = await params;
+  const sp = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!isAdmin(user)) redirect("/");
@@ -47,6 +50,12 @@ export default async function SeriesAdmin({ params }) {
         publisherId={row.p.id}
         current={row.s.coverUrl}
         action={saveCover.bind(null, id)}
+      />
+      <SeriesEditForm
+        series={row.s}
+        sp={sp}
+        action={saveSeries.bind(null, id, `/admin/series/${id}`)}
+        deleteAction={removeSeries.bind(null, id, `/admin/series/${id}`)}
       />
       <h2 className="mt-10 font-display text-3xl">Chapters</h2>
       {list.length === 0 ? (
