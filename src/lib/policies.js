@@ -1,12 +1,6 @@
 // DRAFT policy text. Not final legal terms until reviewed and approved by FIRST LIGHT STUDIOS LTD.
-export const POLICY_VERSION = "draft-2"; // bumped so existing creators re-acknowledge the faith-based guidelines
+export const POLICY_VERSION = "draft-3"; // bumped so existing creators re-acknowledge the faith-based guidelines
 export const policies = {
-  "publishing-guidelines": { title: "Faith-Based Publishing Guidelines", body: [
-    "FIRST LIGHT STUDIOS is not a general-purpose comic platform. Our publishing platform is exclusively for faith-based artists and for comics and visual stories consistent with our faith-based mission.",
-    "Faith-based content can include biblical stories, Christian fiction, inspirational narratives, moral lessons, testimonies adapted into visual stories, and imaginative stories informed by Christian values.",
-    "A story does not have to retell a Bible passage. Original characters, fantasy, adventure, drama, romance and other genres can fit when the work aligns with this mission.",
-    "Creators acknowledge these guidelines before publishing and agree to follow the platform's publishing and community standards. Reported content is reviewed by an administrator, who can unpublish content or restrict accounts.",
-    "[Owner to define: specific content standards, how submissions are assessed, and the appeal process.]"] },
   "creator-terms": { title: "Creator Terms of Service", body: [
     "Independent creators keep ownership of their original comics, characters, stories and artwork.",
     "By publishing here, a creator grants FIRST LIGHT STUDIOS LTD a limited, non-exclusive licence to host, reproduce, display, distribute and promote the submitted work through the platform and its official marketing channels.",

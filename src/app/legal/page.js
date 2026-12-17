@@ -7,6 +7,7 @@ export default function LegalIndex() {
     <>
       <PageHeader title="Legal" intro="Draft policies pending approval by the platform owner." />
       <ul className="mx-auto max-w-2xl divide-y divide-white/10 border-y border-white/10 px-5">
+        <li><Link href="/legal/publishing-guidelines" className="block py-4 hover:text-sun">Faith-Based Publishing Guidelines</Link></li>
         {Object.entries(policies).map(([k, p]) => <li key={k}><Link href={`/legal/${k}`} className="block py-4 hover:text-sun">{p.title}</Link></li>)}
         <li><Link href="/legal/takedown" className="block py-4 hover:text-sun">Copyright infringement and takedown requests</Link></li>
       </ul>
