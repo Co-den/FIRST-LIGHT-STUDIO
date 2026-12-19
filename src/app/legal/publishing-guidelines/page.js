@@ -24,7 +24,6 @@ export default function PublishingGuidelines() {
     <>
       <PageHeader title="Official Publishing Guidelines" intro="A Publishing Policy for Christian Comics, Webtoons, and Faith-Based Visual Storytelling" />
       <article className="mx-auto max-w-3xl px-5 pb-24">
-        <p role="note" className="rounded-lg border border-sun/50 p-3 text-sm">Draft {POLICY_VERSION}. Not final until reviewed and approved by FIRST LIGHT STUDIOS LTD.</p>
         <dl className="mt-6 grid gap-3 rounded-2xl bg-midnight p-5 text-sm sm:grid-cols-[auto_1fr]">
           {meta.map(([k, v]) => (<div key={k} className="contents"><dt className="font-bold text-white">{k}</dt><dd className="text-mist">{v}</dd></div>))}
         </dl>
