@@ -1,4 +1,4 @@
-import { GENRES, AGE_LABELS } from "./genres.js";
+import { GENRES, AGE_LABELS, WARNINGS, AI_USES } from "./genres.js";
 
 const STATUSES = ["draft", "ongoing", "completed", "hiatus"];
 const list = (text, { max, len, lower }) => {
@@ -21,5 +21,13 @@ export function cleanSeriesInput(i) {
   if (!scriptureRefs) return { error: "Add at most 8 scripture references, each under 40 characters." };
   const tags = list(i.tags, { max: 8, len: 24, lower: true });
   if (!tags) return { error: "Add at most 8 tags, each under 24 characters." };
-  return { value: { title, synopsis, description, status: i.status, mode: i.mode === "paged" ? "paged" : "vertical", genres, ageRating: i.ageRating, scriptureRefs, tags } };
+  const warnings = [...new Set(i.warnings || [])];
+  if (warnings.some((w) => !WARNINGS.includes(w))) return { error: "Choose content warnings from the list." };
+  if (!["undeclared", "none", "used"].includes(i.aiStatus)) return { error: "Choose a generative AI declaration." };
+  const aiUse = i.aiStatus === "used" ? [...new Set(i.aiUse || [])] : [];
+  if (aiUse.some((x) => !AI_USES.includes(x))) return { error: "Choose AI uses from the list." };
+  if (i.aiStatus === "used" && aiUse.length === 0) return { error: "Select which parts used generative AI." };
+  const aiNote = String(i.aiNote || "").trim();
+  if (aiNote.length > 300) return { error: "The AI note must be 300 characters or fewer." };
+  return { value: { contentWarnings: warnings, aiStatus: i.aiStatus, aiUse, aiNote: i.aiStatus === "used" ? aiNote : "", title, synopsis, description, status: i.status, mode: i.mode === "paged" ? "paged" : "vertical", genres, ageRating: i.ageRating, scriptureRefs, tags } };
 }

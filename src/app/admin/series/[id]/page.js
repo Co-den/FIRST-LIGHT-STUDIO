@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CHAPTER_STATUS_LABEL } from "@/lib/review-utils";
 import ImageField from "@/components/ImageField";
 import { saveCover } from "@/app/media-actions";
 import SeriesEditForm from "@/components/SeriesEditForm";
@@ -39,7 +40,7 @@ export default async function SeriesAdmin({ params, searchParams }) {
       <h2 className="mt-10 font-display text-3xl">Chapters</h2>
       {list.length === 0 ? <p className="mt-3 text-mist">No chapters yet.</p> : (
         <ul className="mt-3 divide-y divide-white/10 border-y border-white/10">
-          {list.map((c) => <li key={c.id} className="py-3"><Link href={`/admin/chapters/${c.id}`} className="text-sun hover:underline">Ch. {c.number}: {c.title}</Link> <span className="text-sm text-mist">· {c.status}</span></li>)}
+          {list.map((c) => <li key={c.id} className="py-3"><Link href={`/admin/chapters/${c.id}`} className="text-sun hover:underline">Ch. {c.number}: {c.title}</Link> <span className="text-sm text-mist">· {CHAPTER_STATUS_LABEL[c.status] || c.status}</span></li>)}
         </ul>
       )}
       <form action={add} className="mt-8 flex flex-wrap items-end gap-3">

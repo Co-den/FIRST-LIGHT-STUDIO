@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { publishers, series } from "@/db/schema";
+import { appeals, chapters, publishers, series } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { isAdmin } from "@/lib/permissions";
 import { createSeries } from "@/lib/publishing";
@@ -16,6 +16,9 @@ export default async function Admin() {
   if (!user) redirect("/login");
   if (!isAdmin(user)) redirect("/");
   const [official] = await db.select().from(publishers).where(eq(publishers.kind, "official")).limit(1);
+  const [{ n: pending }] = await db.select({ n: count() }).from(chapters).where(eq(chapters.status, "in_review"));
+  const [{ n: approvals }] = await db.select({ n: count() }).from(publishers).where(and(eq(publishers.kind, "independent"), eq(publishers.approvalStatus, "pending")));
+  const [{ n: openAppeals }] = await db.select({ n: count() }).from(appeals).where(eq(appeals.status, "open"));
   const list = official ? await db.select().from(series).where(eq(series.publisherId, official.id)) : [];
 
   async function create(fd) {
@@ -29,7 +32,7 @@ export default async function Admin() {
       <h1 className="font-display text-5xl">Studio admin</h1>
       {!official ? <p className="mt-6 text-mist">No official publisher yet. Run npm run db:seed.</p> : (
         <>
-          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sun underline"><Link href="/admin/plans">Plans</Link><Link href="/admin/moderation">Reports</Link><Link href="/admin/catalog">All series</Link><Link href="/admin/creators">Creators</Link><Link href="/admin/finance">Finance</Link><Link href="/admin/usage">Storage</Link><Link href="/admin/audit">Audit log</Link></p>
+          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sun underline"><Link href="/admin/reviews">Review queue ({pending})</Link><Link href="/admin/plans">Plans</Link><Link href="/admin/moderation">Reports</Link><Link href="/admin/catalog">All series</Link><Link href="/admin/creators">Creators ({approvals} pending)</Link><Link href="/admin/appeals">Appeals ({openAppeals})</Link><Link href="/admin/finance">Finance</Link><Link href="/admin/usage">Storage</Link><Link href="/admin/audit">Audit log</Link></p>
           <h2 className="mt-10 font-display text-3xl">Official series</h2>
           {list.length === 0 ? <p className="mt-3 text-mist">No series yet.</p> : (
             <ul className="mt-3 divide-y divide-white/10 border-y border-white/10">{list.map((s) => <li key={s.id} className="py-3"><Link href={`/admin/series/${s.id}`} className="text-sun hover:underline">{s.title}</Link> <span className="text-sm text-mist">· {s.status} · {s.mode}</span></li>)}</ul>

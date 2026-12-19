@@ -19,7 +19,7 @@ async function run(back, fn) {
 }
 
 export async function saveSeries(seriesId, back, fd) {
-  return run(back, (u) => updateSeries(u, seriesId, { title: fd.get("title"), synopsis: fd.get("synopsis"), description: fd.get("description"), status: fd.get("status"), mode: fd.get("mode"), genres: fd.getAll("genres"), ageRating: fd.get("ageRating"), scripture: fd.get("scripture"), tags: fd.get("tags") }));
+  return run(back, (u) => updateSeries(u, seriesId, { title: fd.get("title"), synopsis: fd.get("synopsis"), description: fd.get("description"), status: fd.get("status"), mode: fd.get("mode"), genres: fd.getAll("genres"), ageRating: fd.get("ageRating"), scripture: fd.get("scripture"), tags: fd.get("tags"), warnings: fd.getAll("warnings"), aiStatus: fd.get("aiStatus"), aiUse: fd.getAll("aiUse"), aiNote: fd.get("aiNote") }));
 }
 export async function removeSeries(seriesId, back, fd) {
   return run(back, async (u) => { if (fd.get("confirm") !== "on") throw new PublishError("invalid", "Tick the box to confirm."); await deleteSeries(u, seriesId); return u.role === "admin" ? "/admin" : "/creator"; });

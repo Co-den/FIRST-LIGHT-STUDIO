@@ -18,7 +18,7 @@ export default async function Profile({ searchParams }) {
   if (!p) redirect("/creator");
   async function save(fd) {
     "use server";
-    const r = await updateProfile(await getCurrentUser(), { bio: fd.get("bio"), focus: fd.get("focus"), links: fd.get("links") });
+    const r = await updateProfile(await getCurrentUser(), { bio: fd.get("bio"), focus: fd.get("focus"), links: fd.get("links"), country: fd.get("country"), portfolio: fd.get("portfolio") });
     revalidatePath(`/creators/${p.slug}`);
     redirect(r.error ? `/creator/profile?error=${encodeURIComponent(r.error)}` : "/creator/profile?saved=1");
   }
@@ -34,6 +34,8 @@ export default async function Profile({ searchParams }) {
       <ImageField label="Banner" publisherId={p.id} current={p.bannerUrl} action={saveProfileImage.bind(null, "banner")} w={240} h={60} />
       <form action={save} className="mt-8 grid gap-4">
         <label className="font-head font-bold">Creative focus: what you create and why (max 500 characters)<textarea name="focus" rows={3} maxLength={500} defaultValue={p.creativeFocus || ""} className={inputCls} /></label>
+        <label className="font-head font-bold">Country of residence (private)<input name="country" required defaultValue={p.country || ""} minLength={2} maxLength={60} className={inputCls} /></label>
+        <label className="font-head font-bold">Portfolio link (private, https, optional)<input name="portfolio" type="url" defaultValue={p.portfolioUrl || ""} maxLength={200} className={inputCls} /></label>
         <label className="font-head font-bold">Bio (max 500 characters)<textarea name="bio" rows={5} maxLength={500} defaultValue={p.bio || ""} className={inputCls} /></label>
         <label className="font-head font-bold">Links, one per line as Label | https://link (max 5)<textarea name="links" rows={4} defaultValue={links} className={inputCls} /></label>
         <button className={`${primaryBtn} justify-self-start`}>Save profile</button>

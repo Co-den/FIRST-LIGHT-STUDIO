@@ -7,20 +7,22 @@ import { checkQuota } from "./quota-utils";
 import { hasAcceptedTerms } from "./terms";
 import { audit } from "./audit";
 import { cleanSeriesInput } from "./series-utils";
-import { canManagePublisherContent, canPublish, canModerate, PUBLISH_REASONS } from "./permissions";
+import { LIMITS } from "./limits";
+import { canManagePublisherContent, canPublish, canModerate, canDirectPublish, PUBLISH_REASONS } from "./permissions";
+import { canEditPages, lockedReason } from "./review-utils";
 
 export class PublishError extends Error {
   constructor(code, message) { super(message || code); this.code = code; }
 }
 const slugify = (t) => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const CLOUD_PREFIX = () => `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`;
-export const LIMITS = { maxPages: 100, maxBytes: 10 * 1024 * 1024, maxWidth: 4000, maxHeight: 12000 };
+
 
 async function loadPublisher(id) {
   const [p] = await db.select().from(publishers).where(eq(publishers.id, id)).limit(1);
   return p;
 }
-async function loadChapterContext(chapterId) {
+export async function loadChapterContext(chapterId) {
   const [row] = await db.select({ chapter: chapters, series, publisher: publishers }).from(chapters)
     .innerJoin(series, eq(chapters.seriesId, series.id)).innerJoin(publishers, eq(series.publisherId, publishers.id))
     .where(eq(chapters.id, chapterId)).limit(1);
@@ -60,6 +62,7 @@ export async function createChapter(user, seriesId, input) {
 export async function setChapterPages(user, chapterId, pages) {
   const ctx = await loadChapterContext(chapterId);
   if (!ctx || !canManagePublisherContent(user, ctx.publisher)) throw new PublishError("forbidden");
+  if (!canEditPages(ctx.publisher.kind, ctx.chapter.status)) throw new PublishError("invalid", lockedReason(ctx.chapter.status));
   if (!Array.isArray(pages) || pages.length === 0 || pages.length > LIMITS.maxPages) throw new PublishError("invalid", `Provide 1 to ${LIMITS.maxPages} pages.`);
   const folder = `flstudio/${ctx.publisher.id}/`;
   for (const p of pages) {
@@ -78,12 +81,14 @@ export async function setChapterStatus(user, chapterId, status, publishAt) {
   const ctx = await loadChapterContext(chapterId);
   if (!ctx) throw new PublishError("not_found");
   if (status === "unpublished") {
+    if (ctx.chapter.status !== "published") throw new PublishError("invalid", "Only published chapters can be unpublished.");
     if (!canManagePublisherContent(user, ctx.publisher) && !canModerate(user)) throw new PublishError("forbidden");
     await db.update(chapters).set({ status, updatedAt: new Date() }).where(eq(chapters.id, chapterId));
     await audit({ actorId: user.id, action: "chapter.unpublished", targetType: "chapter", targetId: chapterId, details: { byOwner: canManagePublisherContent(user, ctx.publisher) } });
     return;
   }
   if (status !== "published" && status !== "scheduled") throw new PublishError("invalid", "Unsupported status.");
+  if (!canDirectPublish(ctx.publisher)) throw new PublishError("review_required", "Chapters from independent creators are published after editorial review. Submit this chapter for review instead.");
   const sub = await getLatestSubscription(ctx.publisher.id);
   const verdict = canPublish(user, ctx.publisher, sub, new Date(), { termsAccepted: await hasAcceptedTerms(user.id) });
   if (!verdict.allowed) throw new PublishError(verdict.reason, PUBLISH_REASONS[verdict.reason]);
@@ -139,7 +144,7 @@ export async function updateChapter(user, chapterId, input) {
 export async function deleteChapter(user, chapterId) {
   const ctx = await loadChapterContext(chapterId);
   if (!ctx || !canManagePublisherContent(user, ctx.publisher)) throw new PublishError("forbidden");
-  if (ctx.chapter.status === "published") throw new PublishError("invalid", "Unpublish this chapter before deleting it.");
+  if (ctx.chapter.status === "published" || ctx.chapter.status === "in_review") throw new PublishError("invalid", ctx.chapter.status === "in_review" ? "Withdraw the submission before deleting this chapter." : "Unpublish this chapter before deleting it.");
   await db.delete(readingHistory).where(eq(readingHistory.chapterId, chapterId));
   await db.delete(chapters).where(eq(chapters.id, chapterId)); // pages cascade
   await audit({ actorId: user.id, action: "chapter.deleted", targetType: "chapter", targetId: chapterId, details: { number: ctx.chapter.number } });

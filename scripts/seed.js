@@ -20,7 +20,7 @@ if (!admin) {
 }
 const [official] = await db.select().from(publishers).where(eq(publishers.kind, "official")).limit(1);
 if (!official) {
-  await db.insert(publishers).values({ kind: "official", ownerUserId: admin.id, slug: "first-light-studio", displayName: "FIRST LIGHT STUDIOS", feeExempt: true });
+  await db.insert(publishers).values({ kind: "official", ownerUserId: admin.id, slug: "first-light-studio", displayName: "FIRST LIGHT STUDIOS", feeExempt: true, approvalStatus: "approved" });
   await db.insert(auditLog).values({ actorId: admin.id, action: "publisher.fee_exempt_granted", targetType: "publisher", details: { via: "seed" } });
 } else if (!official.feeExempt) {
   await db.update(publishers).set({ feeExempt: true }).where(eq(publishers.id, official.id));

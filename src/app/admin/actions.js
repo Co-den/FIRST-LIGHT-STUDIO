@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/session";
 import { setChapterPages, setChapterStatus, PublishError } from "@/lib/publishing";
+import { submitForReview, withdrawSubmission } from "@/lib/reviews";
 
 async function run(fn) {
   try {
@@ -21,4 +22,11 @@ export async function savePages(chapterId, pages) {
 }
 export async function changeStatus(chapterId, status) {
   return run((u) => setChapterStatus(u, chapterId, status));
+}
+
+export async function submitReview(chapterId) {
+  return run((u) => submitForReview(u, chapterId));
+}
+export async function withdrawReview(chapterId) {
+  return run((u) => withdrawSubmission(u, chapterId));
 }

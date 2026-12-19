@@ -9,7 +9,7 @@ const c1 = { id: "c1", role: "creator", status: "active", emailVerifiedAt: new D
 const c2 = { id: "c2", role: "creator", status: "active", emailVerifiedAt: new Date("2026-01-01") };
 const official = { kind: "official", ownerUserId: "a", feeExempt: true };
 const T = { termsAccepted: true };
-const pub1 = { kind: "independent", ownerUserId: "c1" };
+const pub1 = { kind: "independent", ownerUserId: "c1", approvalStatus: "approved" };
 const active = { status: "active", currentPeriodEnd: future };
 const expired = { status: "expired", currentPeriodEnd: past };
 
@@ -48,3 +48,7 @@ test("granted exemption lets an accepted creator publish without a plan", () => 
 
 test("unverified email blocks publishing even with an active plan and accepted terms", () => assert.equal(canPublish({ ...c1, emailVerifiedAt: null }, pub1, active, now, T).reason, "email_unverified"));
 test("verified creator with plan and terms can still publish", () => assert.equal(canPublish(c1, pub1, active, now, T).allowed, true));
+
+test("an unapproved creator account cannot publish even with plan, terms and verified email", () => {
+  for (const approvalStatus of ["pending", "declined"]) assert.equal(canPublish(c1, { ...pub1, approvalStatus }, active, now, T).reason, "account_not_approved");
+});

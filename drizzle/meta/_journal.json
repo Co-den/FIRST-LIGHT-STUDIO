@@ -50,6 +50,20 @@
       "when": 1796794582021,
       "tag": "0006_grey_mandroid",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797533269236,
+      "tag": "0007_new_may_parker",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797627034308,
+      "tag": "0008_dusty_quentin_quire",
+      "breakpoints": true
     }
   ]
 }

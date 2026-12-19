@@ -1,4 +1,4 @@
-import { GENRES, AGE_LABELS } from "@/lib/genres";
+import { GENRES, AGE_LABELS, WARNINGS, AI_USES } from "@/lib/genres";
 import { inputCls, primaryBtn } from "@/lib/ui";
 
 export default function SeriesEditForm({ series: s, action, deleteAction, sp = {} }) {
@@ -22,6 +22,14 @@ export default function SeriesEditForm({ series: s, action, deleteAction, sp = {
         </fieldset>
         <label className={lab}>Scripture references (one per line or comma separated, up to 8)<textarea name="scripture" rows={2} defaultValue={(s.scriptureRefs || []).join("\n")} className={inputCls} /></label>
         <label className={lab}>Tags (comma separated, up to 8)<input name="tags" defaultValue={(s.tags || []).join(", ")} className={inputCls} /></label>
+        <fieldset><legend className="font-bold">Content warnings (select any that apply)</legend>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm">{WARNINGS.map((w) => <label key={w} className="flex items-center gap-2"><input type="checkbox" name="warnings" value={w} defaultChecked={(s.contentWarnings || []).includes(w)} />{w}</label>)}</div>
+        </fieldset>
+        <fieldset><legend className="font-bold">Generative AI use (required before you can submit a chapter)</legend>
+          <select name="aiStatus" defaultValue={s.aiStatus} className={inputCls}><option value="undeclared">Not declared yet</option><option value="none">No generative AI was used</option><option value="used">Generative AI was used</option></select>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">{AI_USES.map((u) => <label key={u} className="flex items-center gap-2"><input type="checkbox" name="aiUse" value={u} defaultChecked={(s.aiUse || []).includes(u)} />{u}</label>)}</div>
+          <input name="aiNote" defaultValue={s.aiNote || ""} maxLength={300} placeholder="Optional note about how AI was used" className={inputCls} />
+        </fieldset>
         <button className={`${primaryBtn} justify-self-start`}>Save details</button>
       </form>
       <details className="mt-6 text-sm">

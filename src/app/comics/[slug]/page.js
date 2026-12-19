@@ -56,6 +56,8 @@ export default async function ComicPage({ params, searchParams }) {
           {(d.s.genres || []).map((g) => <li key={g} className="rounded-full bg-midnight px-3 py-1 text-mist">{g}</li>)}
         </ul>
         {(d.s.scriptureRefs || []).length > 0 && <p className="mt-4 text-sm text-mist"><strong className="text-white">Scripture:</strong> {d.s.scriptureRefs.join(" · ")}</p>}
+        {(d.s.contentWarnings || []).length > 0 && <p className="mt-4 rounded-lg border border-line p-3 text-sm"><strong>Content warnings:</strong> {d.s.contentWarnings.join(" · ")}</p>}
+        {d.s.aiStatus === "used" && <p className="mt-3 text-sm text-mist"><strong className="text-white">Generative AI was used for:</strong> {(d.s.aiUse || []).join(", ")}{d.s.aiNote ? `. ${d.s.aiNote}` : ""}</p>}
         {d.s.description && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-mist">{d.s.description}</p>}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {d.list.length > 0 && <Link href={`${back}/${d.list[0].number}`} className="rounded-sm bg-sun px-8 py-4 font-head font-bold text-night hover:bg-white">Start reading</Link>}

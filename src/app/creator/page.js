@@ -27,7 +27,7 @@ export default async function Creator({ searchParams }) {
   if (!publisher) {
     async function join(fd) {
       "use server";
-      const r = await becomeCreator(await getCurrentUser(), fd.get("name"), fd.get("focus"), fd.get("ack") === "on");
+      const r = await becomeCreator(await getCurrentUser(), fd.get("name"), fd.get("focus"), fd.get("ack") === "on", { adult: fd.get("adult") === "on", country: fd.get("country"), portfolio: fd.get("portfolio") });
       revalidatePath("/creator");
       if (r?.error) redirect(`/creator?error=${encodeURIComponent(r.error)}`);
     }
@@ -40,6 +40,9 @@ export default async function Creator({ searchParams }) {
         <form action={join} className="mt-8 grid gap-4">
           <label className="font-head font-bold">Creator or pen name<input name="name" required minLength={2} maxLength={60} className={inputCls} /></label>
           <label className="font-head font-bold">Your storytelling or creative focus<textarea name="focus" rows={4} required minLength={20} maxLength={500} className={inputCls} /></label>
+          <label className="font-head font-bold">Country of residence<input name="country" required minLength={2} maxLength={60} autoComplete="country-name" className={inputCls} /></label>
+          <label className="font-head font-bold">Portfolio link (optional, https)<input name="portfolio" type="url" maxLength={200} placeholder="https://" className={inputCls} /></label>
+          <label className="flex gap-3 text-sm"><input type="checkbox" name="adult" required /> I confirm that I am 18 years of age or older.</label>
           <label className="flex gap-3 text-sm"><input type="checkbox" name="ack" required /> I have read the Faith-Based Publishing Guidelines and understand this platform is exclusively for faith-based creators and content.</label>
           <button className={`${primaryBtn} justify-self-start`}>Create creator profile</button>
         </form>
@@ -65,6 +68,8 @@ export default async function Creator({ searchParams }) {
   return (
     <section className="mx-auto max-w-3xl px-5 pb-24 pt-36">
       <h1 className="font-display text-5xl">{publisher.displayName}</h1>
+      {publisher.approvalStatus !== "approved" && <p role="status" className="mt-4 rounded-lg border border-sun/50 p-3 text-sm">{publisher.approvalStatus === "declined" ? `Your creator account was not approved. ${publisher.approvalNote || ""}` : "Your creator account is awaiting approval. You can prepare your profile and drafts now; publishing opens once it is approved."}</p>}
+      <p className="mt-3 text-sm"><Link href="/creator/specs" className="text-sun underline">Technical specifications and upload limits</Link></p>
       {!accepted && (
         <form action={accept} className="mt-6 grid gap-3 border border-sun/50 p-4">
           <p className="font-head font-bold">Before you can publish</p>

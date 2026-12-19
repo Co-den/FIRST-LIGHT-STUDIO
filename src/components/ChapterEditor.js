@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
-import { savePages, changeStatus } from "@/app/admin/actions";
+import { savePages, changeStatus, submitReview, withdrawReview } from "@/app/admin/actions";
+import { CHAPTER_STATUS_LABEL, REVIEW_STATUS } from "@/lib/review-utils";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX = 10 * 1024 * 1024;
@@ -20,12 +21,13 @@ function uploadFile(file, s, onProgress) {
   });
 }
 
-export default function ChapterEditor({ chapterId, publisherId, initialPages, initialStatus }) {
+export default function ChapterEditor({ chapterId, publisherId, initialPages, initialStatus, mode = "publish", review = null }) {
   const [pages, setPages] = useState(initialPages);
   const [status, setStatus] = useState(initialStatus);
   const [jobs, setJobs] = useState([]);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const locked = mode === "review" && !["draft", "changes_requested", "unpublished"].includes(status);
 
   const patchJob = (name, p) => setJobs((j) => j.map((x) => (x.name === name ? { ...x, ...p } : x)));
 
@@ -53,19 +55,29 @@ export default function ChapterEditor({ chapterId, publisherId, initialPages, in
 
   async function act(kind) {
     setBusy(true); setMsg(null);
-    let r = { ok: true };
-    if (kind !== "unpublished") r = await savePages(chapterId, pages);
-    if (r.ok && kind !== "save") { r = await changeStatus(chapterId, kind); if (r.ok) setStatus(kind); }
-    setMsg(r.ok ? { ok: true, text: kind === "save" ? "Pages saved." : kind === "published" ? "Chapter published." : "Chapter unpublished." } : { ok: false, text: r.error });
+    let r = { ok: true }, text = "";
+    if (kind === "withdraw") { r = await withdrawReview(chapterId); if (r.ok) { setStatus("draft"); text = "Submission withdrawn. You can edit and submit again."; } }
+    else if (kind === "unpublished") { r = await changeStatus(chapterId, "unpublished"); if (r.ok) { setStatus("unpublished"); text = "Chapter unpublished."; } }
+    else {
+      r = await savePages(chapterId, pages);
+      if (r.ok && kind === "submit") { r = await submitReview(chapterId); if (r.ok) { setStatus("in_review"); text = "Submitted for review. You will be emailed the decision."; } }
+      else if (r.ok && kind === "published") { r = await changeStatus(chapterId, "published"); if (r.ok) { setStatus("published"); text = "Chapter published."; } }
+      else if (r.ok) text = "Pages saved.";
+    }
+    setMsg(r.ok ? { ok: true, text } : { ok: false, text: r.error });
     setBusy(false);
   }
 
   const btn = "rounded-sm px-5 py-2.5 font-head text-sm font-bold disabled:opacity-50";
   return (
     <div className="mt-8">
-      <p className="text-sm text-mist">Status: <strong className="text-white">{status}</strong></p>
+      <p className="text-sm text-mist">Status: <strong className="text-white">{CHAPTER_STATUS_LABEL[status] || status}</strong></p>
+      {mode === "review" && review && review.note && ["changes_requested", "rejected", "in_review"].includes(status) && (
+        <p className="mt-3 rounded-lg border border-line p-3 text-sm text-mist"><strong className="text-white">{REVIEW_STATUS[review.status] || "Review note"}:</strong> {review.note}</p>
+      )}
+      {mode === "review" && status === "in_review" && <p className="mt-3 text-sm text-mist">This chapter is with the editorial team. Editing is locked until a decision is made, or you can withdraw the submission.</p>}
       <label className="mt-6 block font-head font-bold">Add pages (JPG, PNG, WebP, max 10 MB each)
-        <input type="file" multiple accept={TYPES.join(",")} onChange={onFiles} className="mt-2 block w-full text-sm" />
+        <input type="file" multiple accept={TYPES.join(",")} onChange={onFiles} disabled={locked} className="mt-2 block w-full text-sm disabled:opacity-50" />
       </label>
       {jobs.length > 0 && (
         <ul className="mt-4 grid gap-2 text-sm" aria-live="polite">
@@ -81,18 +93,29 @@ export default function ChapterEditor({ chapterId, publisherId, initialPages, in
               <span className="w-8 text-center font-display text-2xl">{i + 1}</span>
               <Image src={p.url} alt={`Page ${i + 1}`} width={60} height={90} className="h-[90px] w-[60px] object-cover" />
               <span className="ml-auto flex gap-2">
-                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move page ${i + 1} up`} className="border border-white/30 px-3 py-1 disabled:opacity-30">Up</button>
-                <button type="button" onClick={() => move(i, 1)} disabled={i === pages.length - 1} aria-label={`Move page ${i + 1} down`} className="border border-white/30 px-3 py-1 disabled:opacity-30">Down</button>
-                <button type="button" onClick={() => remove(i)} aria-label={`Remove page ${i + 1}`} className="border border-red-300/60 px-3 py-1 text-red-300">Remove</button>
+                <button type="button" onClick={() => move(i, -1)} disabled={locked || i === 0} aria-label={`Move page ${i + 1} up`} className="border border-white/30 px-3 py-1 disabled:opacity-30">Up</button>
+                <button type="button" onClick={() => move(i, 1)} disabled={locked || i === pages.length - 1} aria-label={`Move page ${i + 1} down`} className="border border-white/30 px-3 py-1 disabled:opacity-30">Down</button>
+                <button type="button" disabled={locked} onClick={() => remove(i)} aria-label={`Remove page ${i + 1}`} className="border border-red-300/60 px-3 py-1 text-red-300">Remove</button>
               </span>
             </li>
           ))}
         </ol>
       )}
       <div className="mt-8 flex flex-wrap gap-3">
-        <button disabled={busy || !pages.length} onClick={() => act("save")} className={`${btn} border border-white/40`}>Save pages</button>
-        <button disabled={busy || !pages.length} onClick={() => act("published")} className={`${btn} bg-sun text-night`}>Save and publish</button>
-        <button disabled={busy || status !== "published"} onClick={() => act("unpublished")} className={`${btn} border border-white/40`}>Unpublish</button>
+        {mode === "review" ? (
+          <>
+            <button disabled={busy || locked || !pages.length} onClick={() => act("save")} className={`${btn} border border-white/40`}>Save pages</button>
+            <button disabled={busy || locked || !pages.length} onClick={() => act("submit")} className={`${btn} bg-sun text-white`}>Save and submit for review</button>
+            {status === "in_review" && <button disabled={busy} onClick={() => act("withdraw")} className={`${btn} border border-white/40`}>Withdraw submission</button>}
+            {status === "published" && <button disabled={busy} onClick={() => act("unpublished")} className={`${btn} border border-white/40`}>Unpublish</button>}
+          </>
+        ) : (
+          <>
+            <button disabled={busy || !pages.length} onClick={() => act("save")} className={`${btn} border border-white/40`}>Save pages</button>
+            <button disabled={busy || !pages.length} onClick={() => act("published")} className={`${btn} bg-sun text-white`}>Save and publish</button>
+            <button disabled={busy || status !== "published"} onClick={() => act("unpublished")} className={`${btn} border border-white/40`}>Unpublish</button>
+          </>
+        )}
       </div>
       {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-4 ${msg.ok ? "text-sun" : "text-red-300"}`}>{msg.text}</p>}
     </div>

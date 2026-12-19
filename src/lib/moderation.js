@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { publishers, reports, series, users } from "@/db/schema";
 import { canModerate, canSuspend } from "./permissions";
 import { audit } from "./audit";
+import { notify } from "./notify";
 
 export class ModerationError extends Error {}
 const need = (ok, msg = "Not allowed.") => { if (!ok) throw new ModerationError(msg); };
@@ -56,4 +57,17 @@ export async function resolveReport(admin, reportId, action, note) {
   } else need(action === "dismiss", "Unknown action.");
   await db.update(reports).set({ resolution: `${action}${note ? `: ${String(note).slice(0, 300)}` : ""}`, resolvedBy: admin.id, resolvedAt: new Date() }).where(eq(reports.id, reportId));
   await audit({ actorId: admin.id, action: "report.resolved", targetType: "report", targetId: reportId, details: { action, kind: r.kind } });
+}
+
+/** Admin decision on a new creator account (guidelines 3.3 and 4.2). Declining needs an explanation. */
+export async function setCreatorApproval(admin, publisherId, status, note) {
+  need(canModerate(admin));
+  need(status === "approved" || status === "declined", "Unknown decision.");
+  const n = String(note || "").trim().slice(0, 500);
+  need(status === "approved" || n.length >= 10, "Add a note of at least 10 characters explaining why the account was declined.");
+  const [row] = await db.select({ p: publishers, email: users.email }).from(publishers).innerJoin(users, eq(publishers.ownerUserId, users.id)).where(eq(publishers.id, publisherId)).limit(1);
+  need(!!row && row.p.kind === "independent", "Creator not found.");
+  await db.update(publishers).set({ approvalStatus: status, approvalNote: n || null, approvalDecidedAt: new Date(), updatedAt: new Date() }).where(eq(publishers.id, publisherId));
+  await audit({ actorId: admin.id, action: `creator.${status}`, targetType: "publisher", targetId: publisherId });
+  await notify(row.email, status === "approved" ? "Your creator account is approved" : "About your creator account", status === "approved" ? `Your FIRST LIGHT STUDIOS creator account has been approved. You can now submit chapters for review once your subscription is active.\n\n${process.env.NEXT_PUBLIC_SITE_URL || ""}/creator` : `Your creator account was not approved.\n\n${n}\n\nIf you would like to discuss this, reply through the contact page.`);
 }

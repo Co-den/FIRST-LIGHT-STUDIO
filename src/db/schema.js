@@ -6,7 +6,7 @@ export const publisherKind = pgEnum("publisher_kind", ["official", "independent"
 export const subStatus = pgEnum("sub_status", ["pending", "active", "cancelled", "past_due", "expired"]);
 export const payStatus = pgEnum("pay_status", ["pending", "success", "failed", "refunded"]);
 export const seriesStatus = pgEnum("series_status", ["draft", "ongoing", "completed", "hiatus", "removed"]);
-export const chapterStatus = pgEnum("chapter_status", ["draft", "scheduled", "published", "unpublished"]);
+export const chapterStatus = pgEnum("chapter_status", ["draft", "scheduled", "published", "unpublished", "in_review", "changes_requested", "rejected"]);
 export const readerMode = pgEnum("reader_mode", ["vertical", "paged"]);
 
 const id = () => uuid("id").primaryKey().defaultRandom();
@@ -24,7 +24,9 @@ export const publishers = pgTable("publishers", {
   id: id(), kind: publisherKind("kind").notNull(),
   ownerUserId: uuid("owner_user_id").notNull().references(() => users.id),
   slug: text("slug").notNull(), displayName: text("display_name").notNull(),
-  feeExempt: boolean("fee_exempt").notNull().default(false), // explicit entitlement, changed only by audited admin/seed action
+  feeExempt: boolean("fee_exempt").notNull().default(false),
+  approvalStatus: text("approval_status").notNull().default("pending"), approvalNote: text("approval_note"), approvalDecidedAt: timestamp("approval_decided_at"),
+  country: text("country"), portfolioUrl: text("portfolio_url"), adultConfirmedAt: timestamp("adult_confirmed_at"), // explicit entitlement, changed only by audited admin/seed action
   creativeFocus: text("creative_focus"), bio: text("bio"), avatarUrl: text("avatar_url"), bannerUrl: text("banner_url"),
   socialLinks: jsonb("social_links").notNull().default([]), ...stamps,
 }, (t) => [uniqueIndex("publishers_slug_uq").on(t.slug), index("publishers_owner_idx").on(t.ownerUserId)]);
@@ -60,7 +62,8 @@ export const series = pgTable("series", {
   description: text("description"), coverUrl: text("cover_url"), genres: jsonb("genres").notNull().default([]),
   tags: jsonb("tags").notNull().default([]), credits: jsonb("credits").notNull().default({}),
   status: seriesStatus("status").notNull().default("draft"), mode: readerMode("mode").notNull().default("vertical"),
-  featured: boolean("featured").notNull().default(false), ageRating: text("age_rating").notNull().default("all"), scriptureRefs: jsonb("scripture_refs").notNull().default([]), ...stamps,
+  featured: boolean("featured").notNull().default(false), ageRating: text("age_rating").notNull().default("all"), scriptureRefs: jsonb("scripture_refs").notNull().default([]),
+  contentWarnings: jsonb("content_warnings").notNull().default([]), aiStatus: text("ai_status").notNull().default("undeclared"), aiUse: jsonb("ai_use").notNull().default([]), aiNote: text("ai_note"), ...stamps,
 }, (t) => [uniqueIndex("series_slug_uq").on(t.slug), index("series_publisher_idx").on(t.publisherId)]);
 
 export const chapters = pgTable("chapters", {
@@ -123,3 +126,21 @@ export const emailVerifications = pgTable("email_verifications", {
   expiresAt: timestamp("expires_at").notNull(), attempts: integer("attempts").notNull().default(0), usedAt: timestamp("used_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => [index("email_verif_user_idx").on(t.userId)]);
+
+// One row per submission round. The decision, the creator-facing note and the three review checks are recorded here.
+export const chapterReviews = pgTable("chapter_reviews", {
+  id: id(), chapterId: uuid("chapter_id").notNull().references(() => chapters.id, { onDelete: "cascade" }),
+  round: integer("round").notNull(), status: text("status").notNull().default("pending"),
+  submittedBy: uuid("submitted_by").notNull().references(() => users.id), submittedAt: timestamp("submitted_at").notNull().defaultNow(),
+  decidedBy: uuid("decided_by").references(() => users.id), decidedAt: timestamp("decided_at"),
+  note: text("note"), checks: jsonb("checks").notNull().default({}),
+}, (t) => [uniqueIndex("reviews_chapter_round_uq").on(t.chapterId, t.round), index("reviews_status_idx").on(t.status)]);
+
+// A creator's appeal against a review decision (guidelines 16.3). One appeal per review round.
+export const appeals = pgTable("appeals", {
+  id: id(), reviewId: uuid("review_id").notNull().references(() => chapterReviews.id, { onDelete: "cascade" }),
+  chapterId: uuid("chapter_id").notNull().references(() => chapters.id, { onDelete: "cascade" }),
+  submittedBy: uuid("submitted_by").notNull().references(() => users.id), message: text("message").notNull(),
+  status: text("status").notNull().default("open"), decidedBy: uuid("decided_by").references(() => users.id),
+  decidedAt: timestamp("decided_at"), response: text("response"), createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => [uniqueIndex("appeals_review_uq").on(t.reviewId), index("appeals_status_idx").on(t.status)]);
