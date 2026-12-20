@@ -3,7 +3,7 @@ import { pgTable, pgEnum, uuid, text, timestamp, integer, boolean, jsonb, index,
 export const userRole = pgEnum("user_role", ["reader", "creator", "admin"]);
 export const accountStatus = pgEnum("account_status", ["active", "suspended"]);
 export const publisherKind = pgEnum("publisher_kind", ["official", "independent"]);
-export const subStatus = pgEnum("sub_status", ["pending", "active", "cancelled", "past_due", "expired"]);
+export const subStatus = pgEnum("sub_status", ["pending", "active", "cancelled", "past_due", "expired", "abandoned", "replaced"]);
 export const payStatus = pgEnum("pay_status", ["pending", "success", "failed", "refunded"]);
 export const seriesStatus = pgEnum("series_status", ["draft", "ongoing", "completed", "hiatus", "removed"]);
 export const chapterStatus = pgEnum("chapter_status", ["draft", "scheduled", "published", "unpublished", "in_review", "changes_requested", "rejected"]);
@@ -43,7 +43,9 @@ export const subscriptions = pgTable("subscriptions", {
   id: id(), publisherId: uuid("publisher_id").notNull().references(() => publishers.id),
   planId: uuid("plan_id").notNull().references(() => plans.id),
   status: subStatus("status").notNull().default("pending"),
-  providerRef: text("provider_ref"), providerSubCode: text("provider_sub_code"), providerEmailToken: text("provider_email_token"), startedAt: timestamp("started_at"),
+  providerRef: text("provider_ref"), providerSubCode: text("provider_sub_code"), providerEmailToken: text("provider_email_token"),
+  periodStart: timestamp("period_start"), periodValueMinor: integer("period_value_minor"), expectedAmountMinor: integer("expected_amount_minor"),
+  changeFromId: uuid("change_from_id"), changeExtraDays: integer("change_extra_days"), changeValueMinor: integer("change_value_minor"), startedAt: timestamp("started_at"),
   currentPeriodEnd: timestamp("current_period_end"), cancelledAt: timestamp("cancelled_at"), ...stamps,
 }, (t) => [index("subs_publisher_idx").on(t.publisherId)]);
 

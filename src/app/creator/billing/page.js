@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { payments, plans } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { getOwnPublisher } from "@/lib/creators";
-import { cancelRenewal, confirmReference, getLatestSubscription, startCheckout } from "@/lib/billing";
+import { BillingError, cancelRenewal, confirmReference, getLatestSubscription, reconcilePending, startCheckout } from "@/lib/billing";
 import { subscriptionIsActive } from "@/lib/permissions";
 import { primaryBtn } from "@/lib/ui";
 
@@ -15,7 +15,7 @@ const money = (minor, cur) => new Intl.NumberFormat("en-NG", { style: "currency"
 
 export default async function Billing({ searchParams }) {
   const sp = await searchParams;
-  const { error, cancelled } = sp;
+  const { error, cancelled, changed } = sp;
   const reference = sp.reference || sp.trxref;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -23,6 +23,7 @@ export default async function Billing({ searchParams }) {
   if (!publisher) redirect("/creator");
   let outcome = null;
   if (reference) { try { outcome = await confirmReference(publisher, reference); } catch (e) { console.error("payment confirmation failed", e.message); outcome = { state: "unknown", message: "We could not confirm this payment yet. Please refresh in a moment." }; } }
+  try { await reconcilePending({ publisherId: publisher.id }); } catch (e) { console.error("reconcile failed", e.message); }
   const sub = await getLatestSubscription(publisher.id);
   const active = subscriptionIsActive(sub);
   const planList = await db.select().from(plans).where(eq(plans.active, true));
@@ -33,7 +34,7 @@ export default async function Billing({ searchParams }) {
     const u = await getCurrentUser();
     let url;
     try { url = await startCheckout(u, await getOwnPublisher(u.id), String(fd.get("planId"))); }
-    catch { redirect("/creator/billing?error=1"); }
+    catch (e) { redirect(`/creator/billing?error=${e instanceof BillingError ? encodeURIComponent(e.message) : "1"}`); }
     redirect(url);
   }
   async function cancel(fd) {
@@ -47,6 +48,7 @@ export default async function Billing({ searchParams }) {
       <Link href="/creator" className="text-sm text-sun">Back to dashboard</Link>
       <h1 className="mt-2 font-display text-5xl">Billing</h1>
       {outcome && <p role={outcome.state === "success" ? "status" : "alert"} className={`mt-4 rounded-lg border p-3 ${outcome.state === "success" ? "border-sun/50 text-sun" : outcome.state === "pending" ? "border-line" : "border-red-300/50 text-red-300"}`}>{outcome.message}</p>}
+      {changed && <p role="status" className="mt-4 rounded-lg border border-sun/50 p-3 text-sun">Your plan has been changed.</p>}
       {cancelled && <p role="status" className="mt-4 rounded-lg border border-sun/50 p-3 text-sun">Renewal cancelled. You keep publishing access until the end of the paid period.</p>}
       {error && <p role="alert" className="mt-4 text-red-300">{error === "1" ? "Could not start checkout. Try again." : error}</p>}
       <p className="mt-6">{active ? <>Status: <strong>active</strong>, paid until {new Date(sub.currentPeriodEnd).toLocaleDateString("en-NG")}{sub.status === "cancelled" ? " (will not renew)" : ""}.</>
@@ -67,7 +69,9 @@ export default async function Billing({ searchParams }) {
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 border border-white/15 bg-midnight p-4">
             <span><strong className="font-head">{p.name}</strong> <span className="text-mist">{money(p.amountMinor, p.currency)} / {p.interval === "annual" ? "year" : "month"}</span>
               {Array.isArray(p.benefits) && p.benefits.length > 0 && <span className="block text-sm text-mist">{p.benefits.join(" · ")}</span>}</span>
-            <form action={subscribe}><input type="hidden" name="planId" value={p.id} /><button className={primaryBtn}>{active ? "Renew" : "Subscribe"}</button></form>
+            {active && sub.planId !== p.id ? <Link href={`/creator/billing/change?plan=${p.id}`} className="btn">Change to this plan</Link>
+              : active && sub.status === "active" && p.providerPlanCode ? <span className="text-sm text-sun">Current plan, renews automatically</span>
+              : <form action={subscribe}><input type="hidden" name="planId" value={p.id} /><button className={primaryBtn}>{active ? "Renew early" : "Subscribe"}</button></form>}
           </li>))}</ul>
       )}
       <h2 className="mt-10 font-display text-3xl">Payment history</h2>

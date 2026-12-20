@@ -35,3 +35,48 @@ test("payment outcomes are explained in plain language", () => {
   for (const s of ["ongoing", "pending", "processing", "queued"]) assert.equal(paymentOutcome(s).state, "pending");
   assert.equal(paymentOutcome(undefined).state, "unknown");
 });
+
+import { prorate, addInterval } from "../src/lib/billing-utils.js";
+const monthly = { id: "m", interval: "monthly", amountMinor: 500000, currency: "NGN" };
+const annual = { id: "a", interval: "annual", amountMinor: 5000000, currency: "NGN" };
+const iso = (d) => d.toISOString();
+
+test("intervals can step forward and back", () => {
+  assert.equal(iso(addInterval("2027-01-01T00:00:00Z", "monthly", -1)), "2026-12-01T00:00:00.000Z");
+  assert.equal(iso(addInterval("2026-12-01T00:00:00Z", "annual", 1)), "2027-12-01T00:00:00.000Z");
+});
+test("monthly to annual mid-period: unused half is credited and the difference is charged", () => {
+  const sub = { periodStart: "2026-12-01T00:00:00Z", currentPeriodEnd: "2027-01-01T00:00:00Z", periodValueMinor: 500000 };
+  const q = prorate({ sub, currentPlan: monthly, newPlan: annual, now: new Date("2026-12-16T12:00:00Z"), minChargeMinor: 5000 });
+  assert.equal(q.creditMinor, 250000); assert.equal(q.chargeMinor, 4750000); assert.equal(q.extraDays, 0);
+  assert.equal(iso(q.newPeriodEnd), "2027-12-16T12:00:00.000Z"); assert.equal(q.newPeriodValueMinor, 5000000);
+});
+test("annual to monthly: credit covers the price, so nothing is charged and the surplus becomes extra days", () => {
+  const sub = { periodStart: "2026-01-01T00:00:00Z", currentPeriodEnd: "2027-01-01T00:00:00Z", periodValueMinor: 5000000 };
+  const q = prorate({ sub, currentPlan: annual, newPlan: monthly, now: new Date("2026-07-02T00:00:00Z"), minChargeMinor: 5000 });
+  assert.equal(q.creditMinor, 2506849); assert.equal(q.chargeMinor, 0); assert.equal(q.extraDays, 124); assert.equal(q.newPeriodValueMinor, 2506849);
+  assert.equal(iso(q.newPeriodEnd), iso(new Date(new Date("2026-08-02T00:00:00Z").getTime() + 124 * 86400000)));
+});
+test("a charge below the minimum is waived", () => {
+  const sub = { periodStart: "2026-12-01T00:00:00Z", currentPeriodEnd: "2027-01-01T00:00:00Z", periodValueMinor: 500000 };
+  const q = prorate({ sub, currentPlan: monthly, newPlan: { ...monthly, amountMinor: 510000 }, now: new Date("2026-12-01T00:00:00Z"), minChargeMinor: 20000 });
+  assert.equal(q.chargeMinor, 0); assert.equal(q.waived, true); assert.equal(q.extraDays, 0);
+});
+test("no time left means no credit", () => {
+  const sub = { periodStart: "2026-12-01T00:00:00Z", currentPeriodEnd: "2027-01-01T00:00:00Z", periodValueMinor: 500000 };
+  const q = prorate({ sub, currentPlan: monthly, newPlan: annual, now: new Date("2027-02-01T00:00:00Z") });
+  assert.equal(q.creditMinor, 0); assert.equal(q.chargeMinor, 5000000);
+});
+test("subscriptions saved before periods were recorded fall back to the plan interval and price", () => {
+  const sub = { periodStart: null, currentPeriodEnd: "2027-01-01T00:00:00Z", periodValueMinor: null };
+  const q = prorate({ sub, currentPlan: monthly, newPlan: annual, now: new Date("2026-12-16T12:00:00Z") });
+  assert.equal(q.creditMinor, 250000);
+});
+test("plans in different currencies cannot be prorated", () => {
+  const sub = { periodStart: "2026-12-01T00:00:00Z", currentPeriodEnd: "2027-01-01T00:00:00Z", periodValueMinor: 500000 };
+  assert.ok(prorate({ sub, currentPlan: monthly, newPlan: { ...annual, currency: "USD" }, now: new Date("2026-12-10T00:00:00Z") }).error);
+});
+test("credit never exceeds the value paid, even if the clock is before the period start", () => {
+  const sub = { periodStart: "2026-12-01T00:00:00Z", currentPeriodEnd: "2027-01-01T00:00:00Z", periodValueMinor: 500000 };
+  assert.equal(prorate({ sub, currentPlan: monthly, newPlan: annual, now: new Date("2026-11-01T00:00:00Z") }).creditMinor, 500000);
+});

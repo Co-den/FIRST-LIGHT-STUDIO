@@ -71,6 +71,13 @@
       "when": 1797713717505,
       "tag": "0009_boring_lorna_dane",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797793224619,
+      "tag": "0010_small_vector",
+      "breakpoints": true
     }
   ]
 }

@@ -24,5 +24,8 @@ export const policies = {
     "Publishing access starts only after the payment provider confirms payment to our server.",
     "Plans, prices and limits are set by the platform and shown at checkout. If you cancel renewal, publishing continues until the end of the paid period.",
     "When a subscription expires or a payment fails, new publishing stops. Accounts, drafts, existing chapters and statistics are kept, and published chapters stay readable.",
+    "Changing plans: you can change plan at any time while subscribed. The new plan starts immediately. The unused time on your current plan is credited toward the new plan in proportion to the time left, and you pay only the difference.",
+    "If your credit is more than the new plan's price, you pay nothing and the leftover credit becomes extra days on the new plan. Charges below a small minimum are waived. Plan changes never produce a cash refund.",
+    "After a plan change, the new period is a one-time payment and automatic renewal is off. Renew from the billing page when the period ends. Moving to a plan with lower limits never deletes your content, but uploads and new series are blocked until you are within the new limits.",
     "[Owner to define: refund policy and price change notice.]"] },
 };

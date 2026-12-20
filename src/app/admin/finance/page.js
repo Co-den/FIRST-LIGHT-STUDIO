@@ -12,7 +12,7 @@ export default async function Finance() {
   await requireAdmin();
   const subs = await db.select({ s: subscriptions, name: publishers.displayName }).from(subscriptions).innerJoin(publishers, eq(subscriptions.publisherId, publishers.id)).orderBy(desc(subscriptions.createdAt)).limit(500);
   const now = new Date();
-  const bucket = (s) => s.status === "pending" ? "pending" : s.status === "past_due" ? "past due" : s.currentPeriodEnd && new Date(s.currentPeriodEnd) <= now ? "expired" : s.status === "cancelled" ? "cancelled (paid until period end)" : "active";
+  const bucket = (s) => s.status === "abandoned" ? "abandoned checkout" : s.status === "replaced" ? "replaced by a plan change or early renewal" : s.status === "pending" ? "pending" : s.status === "past_due" ? "past due" : s.currentPeriodEnd && new Date(s.currentPeriodEnd) <= now ? "expired" : s.status === "cancelled" ? "cancelled (paid until period end)" : "active";
   const counts = subs.reduce((a, { s }) => ({ ...a, [bucket(s)]: (a[bucket(s)] || 0) + 1 }), {});
   const totals = await db.select({ cur: payments.currency, status: payments.status, gross: sql`sum(${payments.amountMinor})`, fees: sql`sum(${payments.feesMinor})`, n: count(), withFees: sql`count(${payments.feesMinor})` }).from(payments).groupBy(payments.currency, payments.status);
   const recent = await db.select({ p: payments, name: publishers.displayName }).from(payments).innerJoin(publishers, eq(payments.publisherId, publishers.id)).orderBy(desc(payments.createdAt)).limit(100);
