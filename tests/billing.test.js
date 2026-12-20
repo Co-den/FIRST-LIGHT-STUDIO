@@ -26,3 +26,12 @@ test("charge must match plan amount and currency", () => {
   assert.equal(chargeMatchesPlan({ amount: 100, currency: "NGN" }, plan), false);
   assert.equal(chargeMatchesPlan({ amount: 500000, currency: "USD" }, plan), false);
 });
+
+import { paymentOutcome } from "../src/lib/billing-utils.js";
+test("payment outcomes are explained in plain language", () => {
+  assert.equal(paymentOutcome("success").state, "success");
+  assert.equal(paymentOutcome("failed").state, "failed");
+  assert.match(paymentOutcome("abandoned").message, /not been charged/);
+  for (const s of ["ongoing", "pending", "processing", "queued"]) assert.equal(paymentOutcome(s).state, "pending");
+  assert.equal(paymentOutcome(undefined).state, "unknown");
+});

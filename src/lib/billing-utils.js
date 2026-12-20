@@ -20,3 +20,14 @@ export function periodEnd(from, interval) {
 
 /** A charge may only activate a plan when amount and currency match what we sold. */
 export const chargeMatchesPlan = (charge, plan) => !!charge && !!plan && charge.amount === plan.amountMinor && charge.currency === plan.currency;
+
+/** Plain-language result for a Paystack transaction status. */
+export function paymentOutcome(status) {
+  switch (status) {
+    case "success": return { state: "success", message: "Payment confirmed. Your subscription is active." };
+    case "failed": return { state: "failed", message: "The payment failed, so no subscription was started. Please try again." };
+    case "abandoned": return { state: "abandoned", message: "The checkout was not completed, so you have not been charged." };
+    case "ongoing": case "pending": case "processing": case "queued": return { state: "pending", message: "The payment is still processing. Refresh this page in a moment." };
+    default: return { state: "unknown", message: "We could not confirm this payment yet. If you were charged, it will appear here once Paystack confirms it." };
+  }
+}

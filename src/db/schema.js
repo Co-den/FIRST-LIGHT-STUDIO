@@ -43,7 +43,7 @@ export const subscriptions = pgTable("subscriptions", {
   id: id(), publisherId: uuid("publisher_id").notNull().references(() => publishers.id),
   planId: uuid("plan_id").notNull().references(() => plans.id),
   status: subStatus("status").notNull().default("pending"),
-  providerRef: text("provider_ref"), startedAt: timestamp("started_at"),
+  providerRef: text("provider_ref"), providerSubCode: text("provider_sub_code"), providerEmailToken: text("provider_email_token"), startedAt: timestamp("started_at"),
   currentPeriodEnd: timestamp("current_period_end"), cancelledAt: timestamp("cancelled_at"), ...stamps,
 }, (t) => [index("subs_publisher_idx").on(t.publisherId)]);
 

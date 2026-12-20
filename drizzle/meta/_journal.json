@@ -64,6 +64,13 @@
       "when": 1797627034308,
       "tag": "0008_dusty_quentin_quire",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797713717505,
+      "tag": "0009_boring_lorna_dane",
+      "breakpoints": true
     }
   ]
 }
