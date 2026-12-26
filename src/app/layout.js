@@ -2,6 +2,7 @@ import { Montserrat } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import Snowfall from "@/components/Snowfall";
 import { site } from "@/data/site";
 
 const source = Montserrat({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-main", display: "swap" });
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
         <Nav />
         <main id="main">{children}</main>
         <Footer />
+        <Snowfall />
       </body>
     </html>
   );
