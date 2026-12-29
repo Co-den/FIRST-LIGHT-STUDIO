@@ -35,12 +35,20 @@ export default async function Home() {
           <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[34rem] opacity-[0.13] [mask-image:linear-gradient(to_bottom,black_40%,transparent)]">
             <Parallax className="h-full w-full">{site.heroImage ? <Image src={site.heroImage} alt="" fill priority sizes="100vw" className="object-cover" /> : <HeroPanels />}</Parallax>
           </div>
-          <section className="mx-auto max-w-4xl px-5 text-center">
-            <Reveal as="h1" immediate className="text-[clamp(2rem,5vw,3.8rem)] leading-[1.05]">Faith. Creativity.<br /><span className="text-sun">Stories That Inspire.</span></Reveal>
-            <Reveal as="p" immediate delay={0.15} className="mx-auto mt-6 max-w-xl text-[0.92rem] leading-relaxed text-white/90">FIRST LIGHT STUDIOS is a faith-based creative studio bringing biblical truth, Christian values, and inspiring stories to life through comics, webtoons, and visual storytelling.</Reveal>
-            <Reveal immediate delay={0.3} className="mt-7 flex flex-wrap justify-center gap-3">
+          <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 text-center lg:w-[88.75%] lg:grid-cols-[1.05fr_1fr] lg:px-0 lg:text-left">
+            <div>
+            <Reveal as="h1" immediate className="text-[clamp(2rem,6vw,3.2rem)] leading-[1.05] lg:text-[clamp(2.2rem,3.4vw,3.4rem)]">Faith. Creativity.<br /><span className="text-sun">Stories That Inspire.</span></Reveal>
+            <Reveal as="p" immediate delay={0.15} className="mx-auto mt-6 max-w-xl text-[0.92rem] leading-relaxed text-white/90 lg:mx-0">FIRST LIGHT STUDIOS is a faith-based creative studio bringing biblical truth, Christian values, and inspiring stories to life through comics, webtoons, and visual storytelling.</Reveal>
+            <Reveal immediate delay={0.3} className="mt-7 flex flex-wrap justify-center gap-3 lg:justify-start">
               <Link href="/comics" className="btn btn-primary !px-5 !py-2.5">Explore Our Stories</Link>
               <Link href="/creator" className="btn !px-5 !py-2.5">Publish Your Comic</Link>
+            </Reveal>
+            </div>
+            <Reveal immediate delay={0.2} y={40} className="relative isolate mx-auto w-full max-w-xl lg:max-w-none">
+              <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-[2rem] bg-sun/25 blur-3xl" />
+              <div className="overflow-hidden rounded-3xl shadow-2xl ring-1 ring-sun/50">
+                <Image src="/images/hero/hero.jpg" alt="Illustration of a bearded figure in a white robe and a flowing red cloak, his hair and cloak blown by the wind as he looks into the distance" width={1800} height={1125} priority sizes="(min-width: 1024px) 45vw, 92vw" className="h-auto w-full" />
+              </div>
             </Reveal>
           </section>
 

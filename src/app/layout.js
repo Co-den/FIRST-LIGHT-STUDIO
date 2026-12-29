@@ -11,7 +11,7 @@ export const metadata = {
   ...(site.url && { metadataBase: new URL(site.url) }),
   title: { default: `${site.brandName} | Original Comics, Animation and IP`, template: `%s | ${site.brandName}` },
   description: site.description,
-  openGraph: { title: site.brandName, description: site.description, siteName: site.legalName, type: "website" },
+  openGraph: { title: site.brandName, description: site.description, siteName: site.legalName, type: "website", ...(site.url && { images: ["/images/hero/hero.jpg"] }) },
   twitter: { card: "summary_large_image" },
 };
 
